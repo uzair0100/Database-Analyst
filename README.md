@@ -5,11 +5,10 @@ and speaks a short summary. **Status: Milestone 4** (spoken or typed question to
 a web page with conversation, charts, tables and SQL).
 
 ## Student
-- Name: _TODO_
-- Registration number: _TODO_
-
+- Name: Uzair Younis
+- Registration number: 22i-8773
 ## Project chosen
-_TODO_
+Voice Data Analyst
 
 ## Models and APIs
 | Job | Model | Where |
