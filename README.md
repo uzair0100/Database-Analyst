@@ -1,0 +1,71 @@
+# Voice Data Analyst
+
+Speak a business question; the system writes safe SQL, shows a chart, a table and the SQL,
+and speaks a short summary. **Status: Milestone 1** (setup, data loading, speed tests).
+
+## Student
+- Name: _TODO_
+- Registration number: _TODO_
+
+## Project chosen
+_TODO_
+
+## Models and APIs
+| Job | Model | Where |
+|---|---|---|
+| Speech-to-text | faster-whisper `base.en` / `small.en` | local, CPU |
+| Text-to-speech | Piper `en_US-lessac-medium` | local, CPU |
+| LLM (primary) | Groq `openai/gpt-oss-120b` | cloud |
+| LLM (second) | Gemini `gemini-3.5-flash-lite` | cloud (currently returns 403, see below) |
+
+## What runs locally
+Speech-to-text, text-to-speech, PostgreSQL, SQLite, the backend and the frontend.
+Only the LLM calls leave the machine.
+
+## Setup (Windows 11, PowerShell)
+Needs Python 3.11, Node 24 and PostgreSQL 19.
+
+1. Put the datasets in `data/` (see `data/README.md`).
+2. Python packages:
+   ```powershell
+   cd backend
+   py -3.11 -m venv .venv
+   .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+   ```
+3. Settings: `Copy-Item .env.example .env`, then fill in `.env`.
+   In database URLs write `@` inside a password as `%40`.
+4. Load data and create the read-only user:
+   ```powershell
+   .\.venv\Scripts\python.exe scripts\load_olist.py
+   .\.venv\Scripts\python.exe scripts\create_readonly_user.py
+   ```
+5. Frontend packages:
+   ```powershell
+   cd ..\frontend
+   npm install
+   ```
+
+## How to run
+Two terminals, starting each from the project folder:
+```powershell
+cd backend; .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
+```
+```powershell
+cd frontend; npm run dev
+```
+Open http://localhost:5173.
+
+## Checks (from `backend/`)
+```powershell
+.\.venv\Scripts\python.exe scripts\check_sources.py
+.\.venv\Scripts\python.exe scripts\check_llm.py
+.\.venv\Scripts\python.exe scripts\bench_tts.py
+.\.venv\Scripts\python.exe scripts\bench_stt.py
+```
+
+## Known issues
+- Gemini: `403 PERMISSION_DENIED`, "free tier is not available for this project".
+- One foreign key (`products.product_category_name`) is skipped because some categories
+  are missing from the translation table.
+- `orders.order_approved_at` is stored as text: only column names containing `date` or
+  `timestamp` are converted.

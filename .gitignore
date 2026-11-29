@@ -1,0 +1,23 @@
+# Keeps secrets, large downloads and generated files out of git.
+.venv/
+__pycache__/
+.pytest_cache/
+node_modules/
+
+# secrets
+.env
+
+# audio recordings
+*.wav
+
+# speech models and voice files
+backend/models/
+*.onnx
+*.onnx.json
+*.bin
+*.pt
+
+# datasets
+data/olist/*.csv
+data/*.sqlite
+data/*.duckdb
