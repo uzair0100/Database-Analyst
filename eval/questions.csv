@@ -1,0 +1,31 @@
+id,question,source,expected_values
+q01,How many customers are in sao paulo in olist?,olist,sao paulo
+q02,How many orders came from rio de janeiro in olist?,olist,rio de janeiro
+q03,How many customers are in sao bernardo do campo in olist?,olist,sao bernardo do campo
+q04,What is the total payment value for customers in ribeirao preto in olist?,olist,ribeirao preto
+q05,How many orders came from florianopolis in olist?,olist,florianopolis
+q06,How many sellers are in curitiba in olist?,olist,curitiba
+q07,Compare the number of customers in campinas and guarulhos in olist.,olist,campinas|guarulhos
+q08,How many sellers are in ibitinga in olist?,olist,ibitinga
+q09,Compare the number of customers in the states SP and RJ in olist.,olist,SP|RJ
+q10,How many payments were made by boleto in olist?,olist,boleto
+q11,What is the total payment value by credit card in olist?,olist,credit_card
+q12,How many payments used voucher or debit card in olist?,olist,voucher|debit_card
+q13,How many products are in the health beauty category in olist?,olist,health_beauty
+q14,What is the total sales value of the bed bath table category in olist?,olist,bed_bath_table
+q15,How many products are in cama mesa banho in olist?,olist,cama_mesa_banho
+q16,How many albums does Iron Maiden have in chinook?,chinook,Iron Maiden
+q17,How many tracks does Led Zeppelin have in chinook?,chinook,Led Zeppelin
+q18,How many tracks are by Antônio Carlos Jobim in chinook?,chinook,Antônio Carlos Jobim
+q19,List the albums by Legião Urbana in chinook.,chinook,Legião Urbana
+q20,List the albums by Os Paralamas Do Sucesso in chinook.,chinook,Os Paralamas Do Sucesso
+q21,How many tracks does Cássia Eller have in chinook?,chinook,Cássia Eller
+q22,How many albums does Mötley Crüe have in chinook?,chinook,Mötley Crüe
+q23,How many tracks are in the Bossa Nova genre in chinook?,chinook,Bossa Nova
+q24,How many tracks are in the Heavy Metal genre in chinook?,chinook,Heavy Metal
+q25,What are the total sales of the Hip Hop/Rap genre in chinook?,chinook,Hip Hop/Rap
+q26,Compare the number of Jazz and Blues tracks in chinook.,chinook,Jazz|Blues
+q27,How many invoices were billed to São José dos Campos in chinook?,chinook,São José dos Campos
+q28,What is the total invoice amount from Czech Republic in chinook?,chinook,Czech Republic
+q29,How many customers are in United Kingdom in chinook?,chinook,United Kingdom
+q30,Compare the total invoice amount for Germany and France in chinook.,chinook,Germany|France
