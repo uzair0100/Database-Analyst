@@ -1,8 +1,8 @@
 # Voice Data Analyst
 
 Speak a business question; the system writes safe SQL, shows a chart, a table and the SQL,
-and speaks a short summary. **Status: Milestone 4** (spoken or typed question to safe SQL, rows and a spoken summary;
-a web page with conversation, charts, tables and SQL).
+and speaks a short summary. **Status: Milestone 5A** (spoken or typed question to safe SQL, chart, table and spoken summary;
+clarification questions, follow-ups and relative dates within a conversation).
 
 ## Student
 - Name: Uzair Younis
@@ -60,23 +60,28 @@ start and again to stop. Esc cancels. You can also type.
 
 ## Ask a question (from `backend/`)
 ```powershell
-.\.venv\Scripts\python.exe scriptssk.py "Which 5 artists have the most albums?"
-.\.venv\Scripts\python.exe scriptssk.py "Total target sales per region?" --add ..\data	argets.csv
+.\.venv\Scripts\python.exe scripts\ask.py "Which 5 artists have the most albums?"
+.\.venv\Scripts\python.exe scripts\ask.py "Total target sales per region?" --add ..\data\targets.csv
 ```
 With the server running, the same is available at http://localhost:8000/docs
 (`/ask_text`, `/sources`, `/sources/upload`).
 
+Several inputs form one conversation, to answer a clarification or follow up:
+```powershell
+.\.venv\Scripts\python.exe scripts\ask.py "total revenue by month in olist" "now only for 2017"
+```
+
 ## Ask by voice (from `backend/`)
 ```powershell
-.\.venv\Scripts\python.exe scriptssk_voice.py            # microphone: Enter to start and stop
-.\.venv\Scripts\python.exe scriptssk_voice.py --file question.wav
+.\.venv\Scripts\python.exe scripts\ask_voice.py            # microphone: Enter to start and stop
+.\.venv\Scripts\python.exe scripts\ask_voice.py --file question.wav
 ```
 Word correction can be tuned with `AUTO`, `ASK` and `MARGIN` in `.env`.
 The server also offers `/ask_voice` and `/audio/{id}.wav`.
 
 ## Tests (from `backend/`)
 ```powershell
-.\.venv\Scripts\python.exe -m pytest ..	ests
+.\.venv\Scripts\python.exe -m pytest ..\tests
 ```
 
 ## Checks (from `backend/`)
@@ -88,7 +93,7 @@ The server also offers `/ask_voice` and `/audio/{id}.wav`.
 ```
 
 ## Known issues
-- Limits of the text pipeline are listed in `docs/notes/M2.md` and `docs/notes/M3.md`.
+- Limits of the text pipeline are listed in `docs/notes/M2.md`, `docs/notes/M3.md` and `docs/notes/M5A.md`.
 - One foreign key (`products.product_category_name`) is skipped because some categories
   are missing from the translation table.
 - `orders.order_approved_at` is stored as text: only column names containing `date` or
