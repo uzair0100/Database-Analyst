@@ -1,8 +1,8 @@
 # Voice Data Analyst
 
 Speak a business question; the system writes safe SQL, shows a chart, a table and the SQL,
-and speaks a short summary. **Status: Milestone 3** (spoken or typed question to safe SQL, rows and a spoken summary;
-the web page records from the microphone; no charts yet).
+and speaks a short summary. **Status: Milestone 4** (spoken or typed question to safe SQL, rows and a spoken summary;
+a web page with conversation, charts, tables and SQL).
 
 ## Student
 - Name: _TODO_
@@ -56,8 +56,8 @@ cd backend; .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8
 ```powershell
 cd frontend; npm run dev
 ```
-Open http://localhost:5173, press **Speak a question**, allow the microphone, ask, then press
-**Stop and ask**.
+Open http://localhost:5173. Hold the microphone button (or Space) and speak, or click once to
+start and again to stop. Esc cancels. You can also type.
 
 ## Ask a question (from `backend/`)
 ```powershell
