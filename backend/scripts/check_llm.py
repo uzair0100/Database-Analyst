@@ -1,54 +1,40 @@
-# Checks that both cloud LLMs answer, and how fast. Keys are never printed.
+# Checks that both Groq models (primary and fallback) answer, and how fast. Keys are never printed.
 import time
 
 import groq
-from google import genai
-from google.genai import errors
 
 from settings import setting
 
 PROMPT = "Reply with the word OK"
-# Picked from the models the API listed for this key on 2026-11-29.
-GEMINI_MODEL = "gemini-3.5-flash-lite"
 
 
-def ask_groq():
+def ask(model):
     client = groq.Groq(api_key=setting("GROQ_API_KEY"), max_retries=0)
     reply = client.chat.completions.create(
-        model=setting("LLM_PRIMARY"), messages=[{"role": "user", "content": PROMPT}]
+        model=model,
+        messages=[{"role": "user", "content": PROMPT}],
+        max_completion_tokens=900,  # the fallback allows 1,000 output tokens per minute
     )
     return reply.choices[0].message.content
 
 
-def ask_gemini():
-    client = genai.Client(api_key=setting("GEMINI_API_KEY"))
-    return client.models.generate_content(model=GEMINI_MODEL, contents=PROMPT).text
-
-
-def is_rate_limit(error):
-    if isinstance(error, groq.RateLimitError):
-        return True
-    return isinstance(error, errors.APIError) and error.code == 429
-
-
-def check(label, ask):
+def check(model):
     start = time.perf_counter()
     try:
-        reply = ask()
-    except Exception as error:
-        if is_rate_limit(error):
-            print(f"{label}: rate limit (429). Wait a minute and run again.")
-        else:
-            print(f"{label}: FAILED: {type(error).__name__}: {error}")
+        reply = ask(model)
+    except groq.RateLimitError:
+        print(f"{model}: rate limit (429). Wait a minute and run again.")
         return False
-    print(f"{label}: reply={reply.strip()!r} time={time.perf_counter() - start:.2f}s")
+    except Exception as error:
+        print(f"{model}: FAILED: {type(error).__name__}: {error}")
+        return False
+    print(f"{model}: reply={reply.strip()!r} time={time.perf_counter() - start:.2f}s")
     return True
 
 
 def main():
-    groq_ok = check(f"Groq ({setting('LLM_PRIMARY')})", ask_groq)
-    gemini_ok = check(f"Gemini ({GEMINI_MODEL})", ask_gemini)
-    if not (groq_ok and gemini_ok):
+    results = [check(setting(name)) for name in ("LLM_PRIMARY", "LLM_FALLBACK")]
+    if not all(results):
         raise SystemExit(1)
 
 
