@@ -5,11 +5,12 @@ against table names, column names and stored values; only the best tables are se
 """
 import re
 import unicodedata
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from rapidfuzz import fuzz
 
 from app.nlp.common_words import COMMON_WORDS
+from app.sql import cache
 from app.sql.dates import asked_unit, full_span
 from app.sql.llm import LLMError, ask_json, estimate_tokens
 
@@ -139,7 +140,18 @@ def total_score(scores):
 def route_with_llm(question, sources):
     """One small call with a one-line summary per source."""
     lines = [f"{s.id}: tables {', '.join(s.profile['tables'])}"[:600] for s in sources]
-    return ask_json(ROUTER_PROMPT, "\n".join(lines) + f"\nQuestion: {question}")
+    user = "\n".join(lines) + f"\nQuestion: {question}"
+    reply = cache.get(("route", cache.normalise(user)))
+    if reply is None:
+        reply = ask_json(ROUTER_PROMPT, user)
+        cache.put(("route", cache.normalise(user)), replace(reply, seconds=0.0))
+    return reply
+
+
+def clear_winner(scored):
+    """The best source matches something, and at least twice as much as any other."""
+    best, *rest = [total_score(item[1]) for item in scored]
+    return best > 0 and best >= 2 * (rest[0] if rest else 0)
 
 
 def has_measures(question, profile):
@@ -200,6 +212,8 @@ def choose_source(question, sources, corrections=()):
     if len(close) > 1:
         return None, None, tuple(close)
     if total_score(scored[0][1]) >= LOW_SCORE:
+        return scored[0], None, ()
+    if not close and clear_winner(scored):
         return scored[0], None, ()
     if close:
         return next(item for item in scored if item[0] is close[0]), None, ()

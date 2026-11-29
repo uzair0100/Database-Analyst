@@ -14,12 +14,12 @@ from app.nlp.schema_picker import describe, named_source, pick_in, pick_schema
 from app.nlp.vague_check import check_vague
 from app.session.followup import previous_tables
 from app.sources.registry import SOURCES
-from app.sql import guard
+from app.sql import cache, guard
 from app.sql.chart_type import choose_chart
 from app.sql.dates import spoken_period
 from app.sql.executor import execute
 from app.sql.generator import generate
-from app.sql.llm import LLMError
+from app.sql.llm import LLMError, Reply
 
 MAX_ATTEMPTS = 3
 GIVE_UP = "I couldn't answer that reliably."
@@ -35,7 +35,7 @@ def empty_result():
         "row_count": 0, "attempts": [], "message": "", "model": None,
         "refused_by": None, "rule": None, "chart_type": None, "x": None, "y": None,
         "options": [], "clarify_kind": None, "follow_up": False, "period": None,
-        "question_used": None,
+        "question_used": None, "cached": False,
         "timings": {"pick": 0.0, "llm": 0.0, "guard": 0.0, "execute": 0.0},
     }
 
@@ -109,8 +109,33 @@ def run_sql(result, source, sql):
     return "ok", None
 
 
-def attempt(result, question, pick, previous, context=None):
+def cache_keys(question, pick, context):
+    """(key with the previous SQL, key without it)."""
+    source = (pick.source.id, pick.source.profile.get("fingerprint"), cache.normalise(question))
+    return source + (context["sql"] if context else "",), source + ("",)
+
+
+def remembered(question, pick, context, follow_up):
+    """A cached reply. A standalone question does not depend on the previous query."""
+    with_previous, alone = cache_keys(question, pick, context)
+    found = cache.get(with_previous)
+    if found is None and not follow_up:
+        found = cache.get(alone)
+    return found
+
+
+def remember(question, pick, context, follow_up, reply):
+    with_previous, alone = cache_keys(question, pick, context)
+    depends = follow_up or (bool(context) and reply.data.get("edit_of_previous") is True)
+    cache.put(with_previous if depends else alone, reply)
+
+
+def attempt(result, question, pick, previous, context=None, follow_up=False):
     """One round. Return the finished result, or (sql, problem) to repair."""
+    reply = None if previous else remembered(question, pick, context, follow_up)
+    if reply:
+        result["cached"] = True
+        return handle(result, question, pick, context, reply)
     arguments = [question, pick.source.engine, pick.schema_text, previous]
     if context:
         arguments.append(context)
@@ -119,6 +144,14 @@ def attempt(result, question, pick, previous, context=None):
     except LLMError as error:
         result["attempts"].append({"sql": None, "error": str(error)})
         return finish(result, "error", str(error))
+    outcome = handle(result, question, pick, context, reply)
+    if isinstance(outcome, dict) and outcome["action"] in ("sql", "clarify", "refuse"):
+        remember(question, pick, context, follow_up, Reply(reply.data, reply.model, 0.0))
+    return outcome
+
+
+def handle(result, question, pick, context, reply):
+    """Act on what the model proposed."""
     result["model"] = reply.model
     data = reply.data if isinstance(reply.data, dict) else {}
     action, sql = data.get("action"), data.get("sql")
@@ -140,7 +173,8 @@ def attempt(result, question, pick, previous, context=None):
         result["period"] = spoken_period(question, result["sql"], pick.source.profile)
         return finish(result, "sql", str(data.get("explanation", "")))
     if status == "unsafe":
-        return refuse(result, "guard", f"I won't run that: {problem}.")
+        message = problem if problem == guard.PERSONAL_DATA else f"I won't run that: {problem}."
+        return refuse(result, "guard", message)
     return sql, problem
 
 
@@ -214,7 +248,7 @@ def answer_text(question, corrections=(), ambiguous=(), heard=None, source=None,
         return clarify_metric(result, vague)
     repair = None
     for _ in range(MAX_ATTEMPTS):
-        outcome = attempt(result, rest, pick, repair, context)
+        outcome = attempt(result, rest, pick, repair, context, follow_up)
         if isinstance(outcome, dict):
             return outcome
         repair = outcome

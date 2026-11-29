@@ -1,4 +1,4 @@
-# Checks that both Groq models (primary and fallback) answer, and how fast. Keys are never printed.
+# Checks that every Groq model in LLM_MODELS answers, and how fast. Keys are never printed.
 import time
 
 import groq
@@ -33,7 +33,8 @@ def check(model):
 
 
 def main():
-    results = [check(setting(name)) for name in ("LLM_PRIMARY", "LLM_FALLBACK")]
+    listed = setting("LLM_MODELS") or "openai/gpt-oss-120b,qwen/qwen3.8-27b,openai/gpt-oss-20b"
+    results = [check(name.strip()) for name in listed.split(",") if name.strip()]
     if not all(results):
         raise SystemExit(1)
 

@@ -9,8 +9,9 @@ import re
 from sqlalchemy import inspect, text
 
 from app.config import CACHE_DIR
+from app.sources.sensitive import is_sensitive
 
-VERSION = 4  # 4 added distinct counts for keys and the range of date columns
+VERSION = 5  # 5 flags sensitive columns and stops storing their values
 MAX_DISTINCT = 1000  # a text column with more values is not a "category"
 MAX_DISTINCT_PLACES = 10_000  # people say place names, and there are many of them
 PLACE_WORDS = {"city", "town", "state", "country", "region", "category", "brand"}
@@ -48,6 +49,10 @@ def build_profile(engine_name, db):
                 text(f"SELECT count(*) FROM {quote(table_name)}")
             ).scalar()
             for column in table["columns"]:
+                column["sensitive"] = is_sensitive(column["name"])
+                if column["sensitive"]:  # no samples, ranges or dictionary values
+                    column["samples"] = []
+                    continue
                 profile_keys_and_dates(conn, quote, table_name, table, column)
                 profile_column(conn, quote, table_name, column, values, counts)
     if not any(table["foreign_keys"] for table in tables.values()):

@@ -43,6 +43,11 @@ export default function TurnCard({ turn, sources, busy, latest, onChoose, onRepl
               {result.chart_type !== 'number' && <ResultTable result={result} />}
             </>
           )}
+          {result.model && (
+            <p className="model">
+              {result.cached ? 'Saved answer from' : 'Answered by'} {result.model}
+            </p>
+          )}
           <SqlBlock result={result} sources={sources} />
           <Timings timings={result.timings} />
         </>

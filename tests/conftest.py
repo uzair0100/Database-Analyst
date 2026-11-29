@@ -7,6 +7,18 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
 
 
+@pytest.fixture(autouse=True)
+def offline(monkeypatch):
+    """No test may call Groq, and none sees another test's cached answers."""
+    from app.sql import cache, llm
+
+    def no_groq(key):
+        raise AssertionError("a test tried to call Groq")
+
+    monkeypatch.setattr(llm, "get_client", no_groq)
+    cache.clear()
+
+
 @pytest.fixture
 def temp_data(tmp_path, monkeypatch):
     """Send uploads and profile caches to a temporary folder."""

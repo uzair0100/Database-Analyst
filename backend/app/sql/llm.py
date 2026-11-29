@@ -1,6 +1,7 @@
 """Groq client: sends a prompt, returns the JSON object in the reply.
 
-Why: one place for the model names, the fallback, timing and the token estimate.
+Why: one place for the chain of models, timing and the token estimate. If a model is
+rate limited or has server trouble, the next one in the chain is tried.
 """
 import json
 import logging
@@ -14,8 +15,11 @@ import groq
 from app.config import setting
 
 log = logging.getLogger(__name__)
-# Groq's free tier allows the fallback only 1,000 output tokens per minute.
-FALLBACK_MAX_TOKENS = 900
+DEFAULT_MODELS = "openai/gpt-oss-120b,qwen/qwen3.8-27b,openai/gpt-oss-20b"
+# Groq's free tier allows these only 1,000 output tokens per minute.
+OUTPUT_LIMITS = {"qwen/": 900}
+BUSY = "The language service is busy, please try again in a minute."
+UNREACHABLE = "The language service could not be reached. Please try again."
 
 
 class LLMError(Exception):
@@ -63,27 +67,37 @@ def call_model(client, model, messages, **limits):
     return reply.choices[0].message.content
 
 
+def models():
+    """LLM_MODELS from .env, tried in this order."""
+    listed = setting("LLM_MODELS", DEFAULT_MODELS)
+    return [name.strip() for name in listed.split(",") if name.strip()]
+
+
+def output_limit(model):
+    limit = next((n for prefix, n in OUTPUT_LIMITS.items() if model.startswith(prefix)), None)
+    return {"max_completion_tokens": limit} if limit else {}
+
+
 def ask_json(system, user):
-    """Primary model; on rate limit or server trouble, one try with the fallback."""
+    """The first model in the chain that answers."""
     key = setting("GROQ_API_KEY")
     if not key:
         raise LLMError("GROQ_API_KEY is missing in backend/.env")
     client = get_client(key)
     messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
     log.info("Prompt is about %d tokens", estimate_tokens(system + user))
-    models = [
-        setting("LLM_PRIMARY", "openai/gpt-oss-120b"),
-        setting("LLM_FALLBACK", "qwen/qwen3.8-27b"),
-    ]
     start = time.perf_counter()
-    for number, model in enumerate(models):
-        limits = {"max_completion_tokens": FALLBACK_MAX_TOKENS} if number else {}
+    failures = []
+    for model in models():
         try:
-            content = call_model(client, model, messages, **limits)
-            return Reply(parse_json(content), model, time.perf_counter() - start)
+            content = call_model(client, model, messages, **output_limit(model))
+            reply = Reply(parse_json(content), model, time.perf_counter() - start)
+            log.info("Answered by %s", model)
+            return reply
         except (groq.RateLimitError, groq.InternalServerError, groq.APIConnectionError) as error:
             log.warning("%s failed: %s", model, type(error).__name__)
-            last = error
+            failures.append(error)
         except groq.APIError as error:
             raise LLMError(f"Groq rejected the request: {type(error).__name__}") from error
-    raise LLMError(f"Both models are unavailable ({type(last).__name__}). Wait a minute.")
+    limited = any(isinstance(error, groq.RateLimitError) for error in failures)
+    raise LLMError(BUSY if limited else UNREACHABLE)
