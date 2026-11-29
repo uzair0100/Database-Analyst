@@ -14,6 +14,7 @@ from app.nlp.schema_picker import describe, named_source, pick_schema
 from app.nlp.vague_check import check_vague
 from app.sources.registry import SOURCES
 from app.sql import guard
+from app.sql.chart_type import choose_chart
 from app.sql.executor import execute
 from app.sql.generator import generate
 from app.sql.llm import LLMError
@@ -30,7 +31,7 @@ def empty_result():
     return {
         "action": "error", "source": None, "sql": None, "columns": [], "rows": [],
         "row_count": 0, "attempts": [], "message": "", "model": None,
-        "refused_by": None, "rule": None,
+        "refused_by": None, "rule": None, "chart_type": None, "x": None, "y": None,
         "timings": {"pick": 0.0, "llm": 0.0, "guard": 0.0, "execute": 0.0},
     }
 
@@ -100,7 +101,7 @@ def run_sql(result, source, sql):
         problem = ZERO_COUNT
     if problem:
         return "retry", problem
-    result.update(columns=columns, rows=rows, row_count=count)
+    result.update(columns=columns, rows=rows, row_count=count, **choose_chart(columns, rows))
     return "ok", None
 
 
