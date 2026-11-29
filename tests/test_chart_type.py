@@ -11,7 +11,10 @@ from app.sql.chart_type import choose_chart
     (["year", "total"], [[2023, 3.5], [2024, 5.0]], "line", "year", "total"),
     (["sold_date", "total"], [["2024-01-01", 3], ["2024-01-02", 5]], "line", "sold_date", "total"),
     (["city", "sales"], [["Oslo", 3], ["Rome", 5]], "bar", "city", "sales"),
-    (["shop_id", "shop_name", "sold"], [["a", "Kettle", 2]], "bar", "shop_name", "sold"),
+    (["shop_id", "shop_name", "sold"], [["a", "Kettle", 2], ["b", "Pot", 1]], "bar",
+     "shop_name", "sold"),
+    (["city", "sales"], [["Oslo", 3]], "table", None, None),  # never a one-bar chart
+    (["a", "b"], [[1, 2]], "table", None, None),
     (["city", "town"], [["Oslo", "Rome"]], "table", None, None),  # nothing to plot
     (["a", "b"], [], "table", None, None),
 ])
@@ -27,8 +30,8 @@ def test_too_many_bars_become_a_table():
 
 
 def test_long_labels_are_drawn_horizontally():
-    assert choose_chart(["c", "n"], [["Rome", 1]])["horizontal"] is False
-    assert choose_chart(["c", "n"], [["Rio de Janeiro", 1]])["horizontal"] is True
+    assert choose_chart(["c", "n"], [["Rome", 1], ["Oslo", 2]])["horizontal"] is False
+    assert choose_chart(["c", "n"], [["Rio de Janeiro", 1], ["Oslo", 2]])["horizontal"] is True
 
 
 def test_repeated_periods_are_not_one_line():
@@ -37,5 +40,6 @@ def test_repeated_periods_are_not_one_line():
 
 
 def test_first_and_last_name_make_the_label():
-    chart = choose_chart(["FirstName", "LastName", "total"], [["Ada", "Byron", 4]])
+    rows = [["Ada", "Byron", 4], ["Alan", "Kay", 2]]
+    chart = choose_chart(["FirstName", "LastName", "total"], rows)
     assert (chart["x"], chart["x_extra"]) == ("FirstName", "LastName")

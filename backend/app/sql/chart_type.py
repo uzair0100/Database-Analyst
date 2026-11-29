@@ -13,15 +13,15 @@ def choose_chart(columns, rows):
     chart = {"chart_type": "table", "x": None, "y": None, "x_extra": None, "horizontal": False}
     if not rows:
         return chart
-    if len(rows) == 1 and len(columns) == 1:
-        if is_number(rows[0][0]):
+    if len(rows) == 1:  # one row is a big number or a table, never a one-bar chart
+        if len(columns) == 1 and is_number(rows[0][0]):
             chart.update(chart_type="number", y=columns[0])
         return chart
     if time_column(columns, rows) == 0:
         number = numeric_column(columns, rows, [0])
         periods = [row[0] for row in rows]
         # a repeated period means several series: a single line would be wrong
-        if number is not None and len(rows) > 1 and len(set(periods)) == len(periods):
+        if number is not None and len(set(periods)) == len(periods):
             chart.update(chart_type="line", x=columns[0], y=columns[number])
         return chart
     labels = label_columns(columns, rows)

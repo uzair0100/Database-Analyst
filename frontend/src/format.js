@@ -8,11 +8,30 @@ const words = (name) =>
 
 export const formatLabel = (name) => String(name).replaceAll('_', ' ')
 
-export function formatValue(value, column = '') {
+// a column with any fraction shows 2 decimals in every cell, so figures line up
+export const decimalColumns = (columns, rows) =>
+  columns.map((_, i) => rows.some((row) => typeof row[i] === 'number' && !Number.isInteger(row[i])))
+
+const MONTH_START = /^(\d{4})-(\d{2})(-01([T ]00:00(:00)?)?)?$/
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+
+// axis labels for a time series: "Jan 2017" for monthly data, "2017" for yearly, else null
+export function periodLabels(values, column) {
+  const parts = values.map((value) => String(value).match(MONTH_START))
+  if (parts.some((part) => !part)) return null
+  const januaryOnly = parts.every((part) => part[2] === '01')
+  const yearly = januaryOnly && (values.length > 1 || words(column).includes('year'))
+  return parts.map(([, year, month]) => (yearly ? year : `${MONTHS[month - 1]} ${year}`))
+}
+
+export function formatValue(value, column = '', decimals = false) {
   if (value === null || value === undefined) return '—'
   if (typeof value === 'number') {
     if (words(column).some((word) => CODE_WORDS.includes(word))) return String(value)
-    return value.toLocaleString('en-US', { maximumFractionDigits: 2 })
+    const digits = decimals || !Number.isInteger(value) ? 2 : 0
+    return value.toLocaleString('en-US', {
+      minimumFractionDigits: digits, maximumFractionDigits: digits,
+    })
   }
   if (typeof value === 'object') return JSON.stringify(value)
   const text = String(value)
@@ -22,7 +41,7 @@ export function formatValue(value, column = '') {
   return formatLabel(text)
 }
 
-export const shorten = (text, length = 22) =>
+export const shorten = (text, length = 24) =>
   text.length > length ? `${text.slice(0, length - 1)}…` : text
 
 export const maskPassword = (text) => text.replace(/(:\/\/[^:/@\s]+:)[^\s]*@/, '$1***@')

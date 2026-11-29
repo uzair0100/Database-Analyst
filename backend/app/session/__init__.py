@@ -1,1 +1,1 @@
-# session package: will hold conversation memory. Empty in Milestone 1.
+"""Conversation features: what was asked before, clarification answers and follow-ups."""

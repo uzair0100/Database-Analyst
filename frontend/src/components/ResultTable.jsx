@@ -1,14 +1,15 @@
-// The rows as a table: first 20, with a toggle to show all.
+// The rows as a table: first 10, with a toggle to show all.
 import { useState } from 'react'
-import { formatLabel, formatValue } from '../format.js'
+import { decimalColumns, formatLabel, formatValue } from '../format.js'
 
-const FIRST = 20
+const FIRST = 10
 
 export default function ResultTable({ result }) {
   const [all, setAll] = useState(false)
   const { columns, rows, row_count: count } = result
   if (columns.length === 0) return null
   const shown = all ? rows : rows.slice(0, FIRST)
+  const decimals = decimalColumns(columns, rows)
 
   return (
     <div>
@@ -22,7 +23,7 @@ export default function ResultTable({ result }) {
               <tr key={r}>
                 {row.map((value, i) => (
                   <td key={i} className={typeof value === 'number' ? 'number' : undefined}>
-                    {formatValue(value, columns[i])}
+                    {formatValue(value, columns[i], decimals[i])}
                   </td>
                 ))}
               </tr>
@@ -35,7 +36,7 @@ export default function ResultTable({ result }) {
         {count >= 1000 && ' (the limit)'}
         {rows.length > FIRST && (
           <button className="link" onClick={() => setAll(!all)}>
-            {all ? `Show first ${FIRST}` : 'Show all'}
+            {all ? `Show first ${FIRST}` : `Show all ${rows.length.toLocaleString('en-US')} rows`}
           </button>
         )}
       </p>

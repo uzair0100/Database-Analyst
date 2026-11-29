@@ -10,13 +10,16 @@ from sqlalchemy import inspect, text
 
 from app.config import CACHE_DIR
 
-VERSION = 3  # 3 raised the limit for places and categories
+VERSION = 4  # 4 added distinct counts for keys and the range of date columns
 MAX_DISTINCT = 1000  # a text column with more values is not a "category"
 MAX_DISTINCT_PLACES = 10_000  # people say place names, and there are many of them
 PLACE_WORDS = {"city", "town", "state", "country", "region", "category", "brand"}
 MAX_VALUES = 20_000  # per source
 MAX_AVG_LENGTH = 40  # longer means free text
 SAMPLE_ROWS = 1000
+KEY_WORDS = {"id", "key", "ref", "code", "uuid", "number", "no"}  # last word of a key's name
+DATE_WORDS = {"date", "time", "day", "month", "at", "on"}
+ISO_DATE = re.compile(r"\d{4}-\d{2}(-\d{2})?")
 
 
 def profile_source(source_id, engine_name, db, fingerprint):
@@ -45,6 +48,7 @@ def build_profile(engine_name, db):
                 text(f"SELECT count(*) FROM {quote(table_name)}")
             ).scalar()
             for column in table["columns"]:
+                profile_keys_and_dates(conn, quote, table_name, table, column)
                 profile_column(conn, quote, table_name, column, values, counts)
     if not any(table["foreign_keys"] for table in tables.values()):
         infer_foreign_keys(tables)
@@ -120,6 +124,38 @@ def is_place(name):
     """'customer_city', 'BillingCountry': split into words and look for a place word."""
     words = re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", name).lower()
     return bool(PLACE_WORDS & set(re.split(r"[^a-z]+", words)))
+
+
+def last_words(name):
+    return re.split(r"[^a-z]+", re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", name).lower())
+
+
+def is_key_like(table, column):
+    name = column["name"]
+    linked = {key["column"] for key in table["foreign_keys"]} | set(table["primary_key"])
+    return name in linked or is_id_like(name) or last_words(name)[-1] in KEY_WORDS
+
+
+def may_hold_dates(column):
+    kind = column["type"].upper()
+    if "DATE" in kind or "TIMESTAMP" in kind:
+        return True
+    return is_text(kind) and bool(DATE_WORDS & set(last_words(column["name"])))
+
+
+def profile_keys_and_dates(conn, quote, table_name, table, column):
+    """Distinct counts tell which ids repeat; date ranges tell what "today" is."""
+    col, source = quote(column["name"]), quote(table_name)
+    if is_key_like(table, column):
+        distinct, filled = conn.execute(
+            text(f"SELECT count(DISTINCT {col}), count({col}) FROM {source}")
+        ).one()
+        column["distinct"] = [distinct, filled]
+    if may_hold_dates(column):
+        low, high = conn.execute(text(f"SELECT min({col}), max({col}) FROM {source}")).one()
+        ends = [str(value)[:10] for value in (low, high) if value is not None]
+        if len(ends) == 2 and all(ISO_DATE.fullmatch(end) for end in ends):
+            column["range"] = ends
 
 
 def profile_column(conn, quote, table_name, column, values, counts):

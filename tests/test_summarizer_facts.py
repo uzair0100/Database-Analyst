@@ -105,7 +105,7 @@ def test_supported_numbers_are_kept(monkeypatch):
 
 
 @pytest.mark.parametrize("question,column,value,spoken", [
-    ("How many orders are there?", "count", 99441, "Orders: 99.4 thousand."),
+    ("How many orders are there?", "count", 99441, "Orders: 99,441."),
     ("What is the average rating?", "avg_rating", 4.0864, "Average rating: 4.09."),
     ("How much is the total_usd?", "total_usd", 12, "Total usd: 12 US dollars."),
 ])
@@ -130,3 +130,27 @@ def test_single_text_value():
 
 def test_refusals_are_spoken_without_a_model():
     assert summarize("q", {"action": "refuse", "message": "No."}) == "No."
+
+
+@pytest.mark.parametrize("question,value,spoken", [
+    ("how what is the count of shoppers in town", 15540, "The answer is 15,540."),
+    ("top buyer please", 7, "The answer is 7."),
+    ("and now only for the north", 12, "The answer is 12."),
+    ("How many parcels went out?", 99999, "Parcels went out: 99,999."),
+    ("What is the total weight?", 2328.6, "Total weight: 2,328.6."),
+    ("How many parcels are there?", 100000, "Parcels: 100 thousand."),
+    ("How many parcels are there?", 1258681, "Parcels: 1.26 million."),
+])
+def test_single_value_wording(question, value, spoken):
+    assert summarize(question, result(["n"], [[value]])) == spoken
+
+
+def test_the_time_span_is_said():
+    answer = result(["n"], [[12]])
+    answer["period"] = "In 2017, the last full year in the data"
+    assert summarize("How many parcels last year?", answer) == (
+        "In 2017, the last full year in the data, parcels: 12."
+    )
+    assert summarize("and the recent ones", answer) == (
+        "In 2017, the last full year in the data, the answer is 12."
+    )

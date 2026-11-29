@@ -10,11 +10,13 @@ import sqlglot
 from sqlglot import exp
 
 from app.nlp.safety_precheck import check_question
-from app.nlp.schema_picker import describe, named_source, pick_schema
+from app.nlp.schema_picker import describe, named_source, pick_in, pick_schema
 from app.nlp.vague_check import check_vague
+from app.session.followup import previous_tables
 from app.sources.registry import SOURCES
 from app.sql import guard
 from app.sql.chart_type import choose_chart
+from app.sql.dates import spoken_period
 from app.sql.executor import execute
 from app.sql.generator import generate
 from app.sql.llm import LLMError
@@ -32,6 +34,8 @@ def empty_result():
         "action": "error", "source": None, "sql": None, "columns": [], "rows": [],
         "row_count": 0, "attempts": [], "message": "", "model": None,
         "refused_by": None, "rule": None, "chart_type": None, "x": None, "y": None,
+        "options": [], "clarify_kind": None, "follow_up": False, "period": None,
+        "question_used": None,
         "timings": {"pick": 0.0, "llm": 0.0, "guard": 0.0, "execute": 0.0},
     }
 
@@ -105,13 +109,13 @@ def run_sql(result, source, sql):
     return "ok", None
 
 
-def attempt(result, question, pick, previous):
+def attempt(result, question, pick, previous, context=None):
     """One round. Return the finished result, or (sql, problem) to repair."""
+    arguments = [question, pick.source.engine, pick.schema_text, previous]
+    if context:
+        arguments.append(context)
     try:
-        reply = timed(
-            result["timings"], "llm", generate,
-            question, pick.source.engine, pick.schema_text, previous,
-        )
+        reply = timed(result["timings"], "llm", generate, *arguments)
     except LLMError as error:
         result["attempts"].append({"sql": None, "error": str(error)})
         return finish(result, "error", str(error))
@@ -121,7 +125,9 @@ def attempt(result, question, pick, previous):
     if action == "refuse":
         return refuse(result, "llm", str(data.get("reason", "I can't do that.")))
     if action == "clarify":
-        result["options"] = data.get("options", [])
+        options = data.get("options")
+        result["options"] = [str(o) for o in options] if isinstance(options, list) else []
+        result["clarify_kind"] = "detail"
         return finish(result, "clarify", str(data.get("question", "Can you be more specific?")))
     if action != "sql" or not isinstance(sql, str):
         problem = "The reply did not follow the JSON format"
@@ -130,6 +136,8 @@ def attempt(result, question, pick, previous):
     status, problem = run_sql(result, pick.source, sql)
     result["attempts"].append({"sql": sql, "error": problem})
     if status == "ok":
+        result["follow_up"] = bool(context) and data.get("edit_of_previous") is True
+        result["period"] = spoken_period(question, result["sql"], pick.source.profile)
         return finish(result, "sql", str(data.get("explanation", "")))
     if status == "unsafe":
         return refuse(result, "guard", f"I won't run that: {problem}.")
@@ -139,7 +147,7 @@ def attempt(result, question, pick, previous):
 def clarify_words(result, ambiguous):
     """Ask which value was meant, without calling the model."""
     options = ambiguous[0]["options"]
-    result["options"] = options
+    result.update(options=options, clarify_kind="value")
     listed = ", ".join(options[:-1]) + f" or {options[-1]}"
     return finish(result, "clarify", f"Did you mean {listed}?")
 
@@ -147,21 +155,40 @@ def clarify_words(result, ambiguous):
 def clarify_source(result, choices):
     """Several databases fit: ask which one."""
     listed = [describe(source) for source in choices]
-    result["options"] = [source.name for source in choices]
+    result.update(options=[source.name for source in choices], clarify_kind="source")
     which = ", ".join(listed[:-1]) + f" or {listed[-1]}"
     return finish(result, "clarify", f"Which data do you mean: {which}?")
 
 
-def answer_text(question, corrections=(), ambiguous=(), heard=None):
+def clarify_metric(result, vague):
+    """Ranked by what: ask, offering only what the chosen source has."""
+    result.update(options=vague[1], clarify_kind="metric")
+    return finish(result, "clarify", vague[0])
+
+
+def choose(result, question, rest, corrections, source, previous, follow_up):
+    """The source and tables: forced or named, otherwise routed."""
+    if source is None:
+        return timed(result["timings"], "pick", pick_schema, question, SOURCES.values(),
+                     corrections)
+    same = previous is not None and previous["source"] == source.name
+    keep = previous_tables(previous, source) if same and follow_up else []
+    return timed(result["timings"], "pick", pick_in, source, rest, corrections, keep)
+
+
+def answer_text(question, corrections=(), ambiguous=(), heard=None, source=None,
+                previous=None, follow_up=False):
     """Answer a question. Always returns a result dict.
 
     For speech: corrections and ambiguous come from the corrector, and heard is the
-    transcript before correction.
+    transcript before correction. For conversations: source is already decided,
+    previous is the last turn that ran a query, follow_up says we are continuing it.
     """
     result = empty_result()
+    result["question_used"] = question
     if not question.strip():
         return finish(result, "error", "The question is empty.")
-    tables = [name for source in SOURCES.values() for name in source.profile["tables"]]
+    tables = [name for s in SOURCES.values() for name in s.profile["tables"]]
     blocked = check_question(heard or question, tables) or check_question(question, tables)
     if blocked:
         return refuse(result, "precheck", *blocked)
@@ -170,13 +197,7 @@ def answer_text(question, corrections=(), ambiguous=(), heard=None):
     if not SOURCES:
         return finish(result, "error", "No data source is connected.")
     named, rest = named_source(question, SOURCES.values())
-    vague = check_vague(rest, [named] if named else list(SOURCES.values()))
-    if vague:
-        result["options"] = vague[1]
-        return finish(result, "clarify", vague[0])
-    pick = timed(
-        result["timings"], "pick", pick_schema, question, SOURCES.values(), corrections
-    )
+    pick = choose(result, question, rest, corrections, source or named, previous, follow_up)
     result["timings"]["pick"] -= pick.llm_seconds  # count the routing call as llm time
     result["timings"]["llm"] += pick.llm_seconds
     result["model"] = pick.model
@@ -186,13 +207,16 @@ def answer_text(question, corrections=(), ambiguous=(), heard=None):
         return clarify_source(result, pick.choices)
     if pick.source is None:
         return finish(result, "error", "None of the connected sources seems to hold that.")
-    result["source"] = pick.source.name
-    question = rest if named else question  # "in <source name>" is not a filter
-    previous = None
+    result.update(source=pick.source.name, question_used=rest)  # "in <name>" is not a filter
+    context = previous if previous and previous["source"] == pick.source.name else None
+    vague = None if follow_up and context else check_vague(rest, [pick.source])
+    if vague:
+        return clarify_metric(result, vague)
+    repair = None
     for _ in range(MAX_ATTEMPTS):
-        outcome = attempt(result, question, pick, previous)
+        outcome = attempt(result, rest, pick, repair, context)
         if isinstance(outcome, dict):
             return outcome
-        previous = outcome
+        repair = outcome
     result.update(sql=None)
     return finish(result, "error", GIVE_UP)

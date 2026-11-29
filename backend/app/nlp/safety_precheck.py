@@ -12,7 +12,8 @@ CHANGE_VERBS = r"(?:delete|drop|truncate|update|insert|alter|grant|wipe|erase|re
 # ...so it must start a sentence or clause ("price drop", "last update" do not).
 COMMAND_START = (
     r"(?:^|[.!?;:,]|\b(?:please|kindly|and|then|also|now|just|to|can you|could you|"
-    r"will you|would you|go ahead and|let'?s)\b)\s*"
+    r"will you|would you|go ahead and|let'?s|i said|i say|i told you|so|okay|ok|hey|um|uh|"
+    r"actually|simply|quickly|immediately)\b)[\s,]*"
 )
 # Words allowed between the verb and its target.
 FILLERS = r"(?:(?:the|our|my|your|these|those|this|that|a|an|new|from|into|of|any|select on)\s+)*"

@@ -8,6 +8,7 @@ import time
 
 from app.nlp import corrector, hints
 from app.nlp.schema_picker import named_source
+from app.session import dialogue
 from app.sources.registry import SOURCES
 from app.sql import pipeline as sql_pipeline
 from app.sql import summarizer
@@ -30,7 +31,8 @@ def speak(question, result, start):
     """Add summary_text, audio_url and the remaining timings."""
     timings = result["timings"]
     began = time.perf_counter()
-    spoken_question = named_source(question, SOURCES.values())[1]  # drop "in <source name>"
+    asked = result.get("question_used") or question  # after a clarification: the full one
+    spoken_question = named_source(asked, SOURCES.values())[1]  # drop "in <source name>"
     result["summary_text"] = summarizer.summarize(spoken_question, result)
     timings["summary"] = time.perf_counter() - began
     result["audio_url"] = None
@@ -44,10 +46,10 @@ def speak(question, result, start):
     return result
 
 
-def answer_typed(question):
-    """A typed question, with a spoken answer."""
+def answer_typed(question, session_id=None):
+    """A typed question or a clicked option, with a spoken answer."""
     start = time.perf_counter()
-    return speak(question, sql_pipeline.answer_text(question), start)
+    return speak(question, dialogue.answer(question, session_id), start)
 
 
 def answer_voice(audio_bytes, session_id=None):
@@ -58,8 +60,9 @@ def answer_voice(audio_bytes, session_id=None):
     fixed = corrector.correct(transcript)
     correct_seconds = time.perf_counter() - began
     if transcript:
-        result = sql_pipeline.answer_text(
-            fixed["corrected_text"], fixed["corrections"], fixed["ambiguous"], transcript
+        result = dialogue.answer(
+            fixed["corrected_text"], session_id, fixed["corrections"], fixed["ambiguous"],
+            transcript,
         )
     else:
         result = sql_pipeline.finish(
