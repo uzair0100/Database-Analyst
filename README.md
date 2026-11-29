@@ -1,7 +1,8 @@
 # Voice Data Analyst
 
 Speak a business question; the system writes safe SQL, shows a chart, a table and the SQL,
-and speaks a short summary. **Status: Milestone 1** (setup, data loading, speed tests).
+and speaks a short summary. **Status: Milestone 3** (spoken or typed question to safe SQL, rows and a spoken summary;
+the web page records from the microphone; no charts yet).
 
 ## Student
 - Name: _TODO_
@@ -16,7 +17,7 @@ _TODO_
 | Speech-to-text | faster-whisper `base.en` / `small.en` | local, CPU |
 | Text-to-speech | Piper `en_US-lessac-medium` | local, CPU |
 | LLM (primary) | Groq `openai/gpt-oss-120b` | cloud |
-| LLM (second) | Gemini `gemini-3.5-flash-lite` | cloud (currently returns 403, see below) |
+| LLM (fallback) | Groq `qwen/qwen3.8-27b` | cloud |
 
 ## What runs locally
 Speech-to-text, text-to-speech, PostgreSQL, SQLite, the backend and the frontend.
@@ -32,7 +33,9 @@ Needs Python 3.11, Node 24 and PostgreSQL 19.
    py -3.11 -m venv .venv
    .\.venv\Scripts\python.exe -m pip install -r requirements.txt
    ```
-3. Settings: `Copy-Item .env.example .env`, then fill in `.env`.
+3. Settings: `Copy-Item .env.example .env`, then fill in `.env`
+   (`GROQ_API_KEY`, the two database passwords, `LLM_PRIMARY`, `LLM_FALLBACK`).
+   The server registers the sources listed in `DEFAULT_SOURCES` (`name:VARIABLE`, comma separated).
    In database URLs write `@` inside a password as `%40`.
 4. Load data and create the read-only user:
    ```powershell
@@ -53,7 +56,29 @@ cd backend; .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8
 ```powershell
 cd frontend; npm run dev
 ```
-Open http://localhost:5173.
+Open http://localhost:5173, press **Speak a question**, allow the microphone, ask, then press
+**Stop and ask**.
+
+## Ask a question (from `backend/`)
+```powershell
+.\.venv\Scripts\python.exe scriptssk.py "Which 5 artists have the most albums?"
+.\.venv\Scripts\python.exe scriptssk.py "Total target sales per region?" --add ..\data	argets.csv
+```
+With the server running, the same is available at http://localhost:8000/docs
+(`/ask_text`, `/sources`, `/sources/upload`).
+
+## Ask by voice (from `backend/`)
+```powershell
+.\.venv\Scripts\python.exe scriptssk_voice.py            # microphone: Enter to start and stop
+.\.venv\Scripts\python.exe scriptssk_voice.py --file question.wav
+```
+Word correction can be tuned with `AUTO`, `ASK` and `MARGIN` in `.env`.
+The server also offers `/ask_voice` and `/audio/{id}.wav`.
+
+## Tests (from `backend/`)
+```powershell
+.\.venv\Scripts\python.exe -m pytest ..	ests
+```
 
 ## Checks (from `backend/`)
 ```powershell
@@ -64,7 +89,7 @@ Open http://localhost:5173.
 ```
 
 ## Known issues
-- Gemini: `403 PERMISSION_DENIED`, "free tier is not available for this project".
+- Limits of the text pipeline are listed in `docs/notes/M2.md` and `docs/notes/M3.md`.
 - One foreign key (`products.product_category_name`) is skipped because some categories
   are missing from the translation table.
 - `orders.order_approved_at` is stored as text: only column names containing `date` or

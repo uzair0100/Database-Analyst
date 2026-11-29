@@ -21,3 +21,5 @@ backend/models/
 data/olist/*.csv
 data/*.sqlite
 data/*.duckdb
+data/uploads/
+data/cache/

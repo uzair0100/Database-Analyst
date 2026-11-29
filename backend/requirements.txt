@@ -15,7 +15,8 @@ piper-tts==1.8.0
 sounddevice==0.5.6
 soundfile==0.14.0
 groq==1.7.0
-google-genai==3.6.1
+duckdb-engine==0.17.0
+python-multipart==0.0.34
 pyttsx3==2.99
 pytest==9.2.0
 psutil==7.2.2
