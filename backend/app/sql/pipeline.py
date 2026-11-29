@@ -11,10 +11,11 @@ import sqlglot
 from sqlglot import exp
 
 from app.nlp.corrector import current_dictionary
-from app.nlp.entities import counted_entity, missing_noun
+from app.nlp.entities import counted_entity, missing_noun, near_tables
+from app.nlp.names import spelling_key, stored_spelling
 from app.nlp.safety_precheck import check_question
 from app.nlp.schema_picker import (describe, name_words, named_source, pick_in, pick_schema,
-                                   singular)
+                                   singular, tokens)
 from app.nlp.vague_check import check_vague
 from app.session.followup import previous_tables
 from app.sources.registry import SOURCES
@@ -24,6 +25,7 @@ from app.sql.dates import spoken_period
 from app.sql.executor import execute
 from app.sql.generator import NO_QUESTIONS, generate
 from app.sql.llm import LLMError, Reply
+from app.sql.spoken import mentions_workings
 
 MAX_ATTEMPTS = 3
 GIVE_UP = "I couldn't answer that reliably."
@@ -175,6 +177,18 @@ def attempt(result, question, pick, previous, context=None, follow_up=False):
     return outcome
 
 
+def merge_spellings(options, question, profile):
+    """Offer each value once, spelled as the database has it."""
+    near = near_tables([singular(w) for w in tokens(question)], profile)
+    fits = lambda column: column.rsplit(".", 1)[0] in near  # noqa: E731
+    merged = {}
+    for option in options:
+        key = spelling_key(option)
+        if key not in merged:
+            merged[key] = stored_spelling(option, profile.get("counts", {}), fits) or option
+    return list(merged.values())
+
+
 def handle(result, question, pick, context, reply):
     """Act on what the model proposed."""
     result["model"] = reply.model
@@ -190,7 +204,13 @@ def handle(result, question, pick, context, reply):
         return None, problem
     if action == "clarify":
         options = data.get("options")
-        result["options"] = [str(o) for o in options] if isinstance(options, list) else []
+        options = [str(o) for o in options] if isinstance(options, list) else []
+        merged = merge_spellings(options, question, pick.source.profile)
+        if len(options) > 1 and len(merged) == 1:  # one value, however it was spelled
+            problem = f"Do not ask: those are one value. Use '{merged[0]}' exactly."
+            result["attempts"].append({"sql": None, "error": problem})
+            return None, problem
+        result["options"] = merged
         result["clarify_kind"] = "detail"
         return finish(result, "clarify", str(data.get("question", "Can you be more specific?")))
     if action != "sql" or not isinstance(sql, str):
@@ -203,7 +223,8 @@ def handle(result, question, pick, context, reply):
         result["follow_up"] = bool(context) and data.get("edit_of_previous") is True
         result["period"] = spoken_period(question, result["sql"], pick.source.profile)
         assumed = data.get("assumption")
-        if isinstance(assumed, str) and re.fullmatch(r"I [\w ,'\-]{3,100}\.?", assumed):
+        if (isinstance(assumed, str) and re.fullmatch(r"I [\w ,'\-]{3,100}\.?", assumed)
+                and not mentions_workings(assumed)):
             assume(result, assumed.rstrip(".") + ".")
         explanation = f"{data.get('explanation', '')} {result['assumption']}".strip()
         return finish(result, "sql", explanation)

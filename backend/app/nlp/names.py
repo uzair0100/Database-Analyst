@@ -4,6 +4,7 @@ Why: people leave out leading articles and say part of a long name, but database
 compare text exactly, so the full stored value has to be found.
 """
 import re
+import unicodedata
 
 from app.nlp.common_words import COMMON_WORDS
 
@@ -21,6 +22,28 @@ def without_article(key):
     if first in ARTICLES and len(rest) >= MIN_ALIAS and not set(rest.split()) <= COMMON_WORDS:
         return rest
     return None
+
+
+def spelling_key(text):
+    """No accents, capitals, punctuation or trailing "(note)": what makes two spellings one."""
+    text = re.sub(r"\s*\([^)]*\)\s*$", "", str(text))
+    plain = unicodedata.normalize("NFKD", text.lower())
+    plain = "".join(c for c in plain if not unicodedata.combining(c))
+    return " ".join(re.findall(r"[a-z0-9]+", plain))
+
+
+def stored_spelling(text, counts, fits=lambda column: True):
+    """The stored form with the most rows in one column, preferring columns that fit.
+
+    counts is the profile's {"table.column": {value: rows}}. Returns None if not stored.
+    """
+    wanted = spelling_key(text)
+    found = [
+        (fits(column), rows, value)
+        for column, values in counts.items()
+        for value, rows in values.items() if spelling_key(value) == wanted
+    ]
+    return max(found)[2] if found else None
 
 
 def worth_searching(phrase):

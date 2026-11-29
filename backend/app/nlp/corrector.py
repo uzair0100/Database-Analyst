@@ -22,6 +22,8 @@ MAX_NAME = 4  # words of a partial name
 MIN_LENGTH = 4  # shorter phrases match too many things by chance
 RARE = 50  # a rival this many times rarer than another is taken for a typo in the data
 SOURCE_SCORE = 64  # a database name is expected there, so a looser match is enough
+# a longer name that repeats an exact word may score lower, if it clearly leads
+ANCHORED_SCORE, ANCHORED_LEAD = 68, 10
 # "... in <up to 3 words>" at the very end of the question
 SOURCE_TAIL = re.compile(
     r"\b(?:in|from)\s+(?:the\s+)?((?:[^\W_]+[ \-]){0,2}[^\W_]+)(?:\s+(?:data|database))?[\s.?!]*$",
@@ -258,6 +260,63 @@ def partial_names(words, dictionary, relevant, used):
     return found
 
 
+def unfitting_words(part, dictionary, relevant):
+    """Words of the phrase that are exact values, but of columns unfit for the question."""
+    return [w for w in part
+            if w in dictionary.entries and w not in relevant and not dictionary.is_common(w)]
+
+
+def anchored_names(words, dictionary, relevant):
+    """A town called "cassia" must not stop "cassia alla" being read as a singer.
+
+    Returns [(start, end, key, score)]: longer values from fitting columns that contain
+    the exact word and are clearly the closest. The best scoring phrase wins, so a
+    neighbouring word such as "does" is not swallowed.
+    """
+    if relevant is None:
+        return []
+    options = []
+    for size in range(2, MAX_PHRASE + 1):
+        for start in range(len(words) - size + 1):
+            part = words[start:start + size]
+            phrase = " ".join(part)
+            if "" in part or phrase in dictionary.entries:
+                continue
+            anchors = unfitting_words(part, dictionary, relevant)
+            if not anchors:
+                continue
+            fitting = [
+                (score, key) for score, key in
+                score_phrase(phrase, dictionary, ANCHORED_SCORE - ANCHORED_LEAD)
+                if key in relevant
+            ]
+            if not fitting:
+                continue
+            score, key = fitting[0]
+            lead = score - fitting[1][0] if len(fitting) > 1 else 100
+            if (score >= ANCHORED_SCORE and lead >= ANCHORED_LEAD
+                    and " " in key and set(anchors) & set(key.split())):
+                options.append((start, start + size, key, score))
+    chosen, used = [], set()
+    for start, end, key, score in sorted(options, key=lambda o: (-o[3], o[1] - o[0])):
+        if not used & set(range(start, end)):
+            used.update(range(start, end))
+            chosen.append((start, end, key, score))
+    return chosen
+
+
+def widen_over_repeats(transcript, spans, edit):
+    """"OS paralamas" -> "Os Paralamas ...": take in the words the value already starts with."""
+    begin, stop, replacement = edit
+    before = [i for i, span in enumerate(spans) if span.end() <= begin]
+    wanted = clean(replacement).split()
+    for count in range(min(len(wanted) - 1, len(before)), 0, -1):
+        said = [clean(spans[i].group()) for i in before[-count:]]
+        if said == wanted[:count]:
+            return spans[before[-count]].start(), stop, replacement
+    return edit
+
+
 def source_name_edit(transcript, dictionary, names):
     """Whisper may not know a source's name: a near miss after "in" is replaced by it.
 
@@ -307,6 +366,16 @@ def correct(transcript, dictionary=None, source_names=None):
         words = [w if span.end() <= begin else "" for w, span in zip(words, spans)]
     relevant = dictionary.relevant_to([singular(w) for w in words])
     used = exact_spans(words, dictionary)
+    for start, end, key, score in anchored_names(words, dictionary, relevant):
+        begin, stop = spans[start].start(), spans[end - 1].end()
+        value, column = dictionary.entries[key]
+        corrections.append({
+            "heard": transcript[begin:stop], "corrected": key, "value": value,
+            "table_column": column, "score": round(score, 1),
+        })
+        edits.append((begin, stop, key))
+        used.update(range(start, end))
+        words = ["" if start <= i < end else w for i, w in enumerate(words)]
     matches = find_matches(words, dictionary, ask, auto, margin, relevant)
     for match, action in choose(matches, auto, margin):
         begin, stop = spans[match["start"]].start(), spans[match["end"] - 1].end()
@@ -336,6 +405,7 @@ def correct(transcript, dictionary=None, source_names=None):
         words = ["" if start <= i < end else w for i, w in enumerate(words)]
     edits += stored_spellings(transcript, spans, words, dictionary)
     text = transcript
+    edits = [widen_over_repeats(transcript, spans, edit) for edit in edits]
     for begin, stop, replacement in sorted(edits, reverse=True):
         text = text[:begin] + replacement + text[stop:]
     return {"corrected_text": text, "corrections": corrections, "ambiguous": ambiguous}

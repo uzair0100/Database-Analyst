@@ -14,6 +14,11 @@ MONTHS = ["January", "February", "March", "April", "May", "June", "July", "Augus
 PERIOD = re.compile(r"^(\d{4})-(\d{2})(?:-(\d{2}))?(?:[T ].*)?$")
 # a raw date, a long unbroken number or a machine id
 STRAY = re.compile(r"\d{4}-\d{2}|(?<![\d.,])\d{7,}|\b(?=[a-f]*\d)[0-9a-f]{16,}\b")
+# words about how the answer was made, which a listener should never hear
+WORKINGS = re.compile(
+    r"\b(?:prompts?|prompted|corrections?|corrected|system|sql|the model|language model)\b",
+    re.IGNORECASE,
+)
 OPENERS = ("how ", "what ", "which ", "who ", "show me ", "list the ", "compare ", "give me ")
 
 
@@ -36,9 +41,13 @@ def copies_question(sentence, question):
     )
 
 
+def mentions_workings(sentence):
+    return bool(WORKINGS.search(sentence))
+
+
 def acceptable(sentence, question):
-    """False if the sentence is too long, repeats the question or reads out machine text."""
-    if len(sentence.split()) > MAX_WORDS or "?" in sentence:
+    """False if too long, repeating the question, or showing machine text or workings."""
+    if len(sentence.split()) > MAX_WORDS or "?" in sentence or mentions_workings(sentence):
         return False
     if sentence.lower().startswith(OPENERS) or STRAY.search(sentence):
         return False

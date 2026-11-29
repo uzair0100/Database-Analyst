@@ -35,3 +35,13 @@
   used and no "counted once" sentence is said.
 - The template sentence used as a fallback is accurate but plain.
 - Not changed: "not found" replies from the model can still suggest unrelated values.
+
+## Second spoken test: four more fixes
+- A word that is a stored value in an unfitting column ("cassia", a town) no longer hides a
+  longer name that fits the question. That longer name is accepted at a lower score (68) if it
+  leads the next one by 10. Trade-off: more room for a wrong replacement.
+- A corrected value no longer repeats the words it starts with ("OS Os ...").
+- Choices that differ only by accents or capitals are one choice, spelled as the fitting
+  column stores it. If only one is left, nothing is asked.
+- Model wording about prompts, corrections, the system or SQL is never spoken. Trade-off: a
+  real value containing such a word makes the plainer template speak instead.
