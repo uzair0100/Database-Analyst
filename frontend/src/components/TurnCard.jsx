@@ -5,13 +5,14 @@ import ResultTable from './ResultTable.jsx'
 import SqlBlock from './SqlBlock.jsx'
 import Timings from './Timings.jsx'
 
-export default function TurnCard({ turn, sources, busy, onChoose, onReplay }) {
+export default function TurnCard({ turn, sources, busy, latest, onChoose, onReplay }) {
   const { result } = turn
   const action = turn.status === 'failed' ? 'error' : result?.action
 
   return (
     <article className={`card ${action || 'pending'}`}>
       <Question turn={turn} />
+      {result?.follow_up && <p className="follow-up">Follow-up of previous question</p>}
       {turn.status === 'pending' && <Thinking />}
       {turn.status === 'failed' && <p className="answer">{turn.error}</p>}
       {result && (
@@ -30,7 +31,7 @@ export default function TurnCard({ turn, sources, busy, onChoose, onReplay }) {
           {result.action === 'clarify' && (
             <div className="options">
               {(result.options || []).map((option) => (
-                <button key={option} disabled={busy} onClick={() => onChoose(option)}>
+                <button key={option} disabled={busy || !latest} onClick={() => onChoose(option)}>
                   {option}
                 </button>
               ))}
@@ -52,6 +53,7 @@ export default function TurnCard({ turn, sources, busy, onChoose, onReplay }) {
 
 function Question({ turn }) {
   const { result } = turn
+  if (turn.kind === 'choice') return <p className="question">You chose: {turn.text}</p>
   if (turn.kind === 'text') return <p className="question">You typed: {turn.text}</p>
   if (!result) return <p className="question">Your spoken question</p>
   const changed = result.corrected_text && result.corrected_text !== result.transcript

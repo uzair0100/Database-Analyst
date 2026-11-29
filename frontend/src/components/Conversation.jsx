@@ -19,9 +19,9 @@ export default function Conversation({ turns, sources, busy, onChoose, onReplay 
           <p>Hold the microphone or the Space bar and speak, or type below.</p>
         </div>
       )}
-      {turns.map((turn) => (
+      {turns.map((turn, i) => (
         <TurnCard key={turn.id} turn={turn} sources={sources} busy={busy}
-          onChoose={onChoose} onReplay={onReplay} />
+          latest={i === turns.length - 1} onChoose={onChoose} onReplay={onReplay} />
       ))}
       <div ref={end} />
     </div>

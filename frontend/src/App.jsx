@@ -127,7 +127,7 @@ export default function App() {
             turns={turns}
             sources={sources}
             busy={busy}
-            onChoose={(text) => ask({ kind: 'text', text })}
+            onChoose={(text) => ask({ kind: 'choice', text })}
             onReplay={(url) => player.play(url)}
           />
           <InputBar
