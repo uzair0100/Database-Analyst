@@ -29,6 +29,7 @@ class Source:
     engine: str  # postgresql, sqlite or duckdb (also the sqlglot dialect name)
     db: object  # read-only SQLAlchemy engine
     profile: dict
+    path: str = None  # the database file, for file sources
 
 
 def slug(text):
@@ -83,17 +84,18 @@ def file_path_of(target):
 
 
 def open_file(path, name):
-    """Return (engine name, read-only engine) for a database or CSV file."""
+    """Return (engine name, read-only engine, database file) for a database or CSV file."""
     suffix = path.suffix.lower()
     if suffix not in FILE_SUFFIXES:
         raise ValueError(f"Unsupported file type: {suffix or '(none)'}")
     if not path.is_file():
         raise ValueError(f"File not found: {path}")
     if suffix in SQLITE_SUFFIXES:
-        return "sqlite", open_sqlite(path)
+        return "sqlite", open_sqlite(path), path
     if suffix == ".csv":
-        return "duckdb", open_duckdb(load_csv(path, slug(name)))
-    return "duckdb", open_duckdb(path)
+        copy = load_csv(path, slug(name))
+        return "duckdb", open_duckdb(copy), copy
+    return "duckdb", open_duckdb(path), path
 
 
 def open_server(target):
@@ -111,15 +113,18 @@ def add_source(conn_string_or_path, name=None):
     path = file_path_of(target)
     if path:
         name = name or path.stem
-        engine_name, db = open_file(path, name)
+        engine_name, db, stored = open_file(path, name)
         fingerprint = f"{path}|{path.stat().st_mtime_ns}"
     else:
         name = name or make_url(target).database or "database"
         engine_name, db = open_server(target)
+        stored = None
         fingerprint = mask(target)
     source_id = slug(name)
     profile = profile_source(source_id, engine_name, db, fingerprint)
-    SOURCES[source_id] = Source(source_id, name, engine_name, db, profile)
+    SOURCES[source_id] = Source(
+        source_id, name, engine_name, db, profile, str(stored) if stored else None
+    )
     log.info("Registered %s (%s) from %s", name, engine_name, mask(target))
     return SOURCES[source_id]
 

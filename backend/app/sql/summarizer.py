@@ -7,6 +7,7 @@ and a sentence containing any other number or currency is not used.
 import json
 import re
 
+from app.nlp.common_words import COMMON_WORDS
 from app.nlp.schema_picker import name_words, singular
 from app.sql.llm import LLMError, ask_json
 
@@ -31,6 +32,14 @@ SCALE = {"thousand": 1e3, "k": 1e3, "million": 1e6, "m": 1e6, "billion": 1e9, "b
 DATE_VALUE = re.compile(r"^\d{4}-\d{2}(-\d{2})?([T ].*)?$")
 MAX_ROWS_SENT = 10
 MAX_COLUMNS_SENT = 8
+EXACT_BELOW = 100_000
+OPENERS = re.compile(
+    r"^(?:please )?(?:how many|how much is|how much|what is|what's|what was|what are|"
+    r"show me|tell me|give me|find|count|(?=total|average|number of))\s*", re.IGNORECASE)
+RELATIVE_SPAN = re.compile(r"\b(?:in |during |for )?(?:the )?(?:last|past|previous) "
+                           r"(year|quarter|month|week)\b", re.IGNORECASE)
+NOT_IN_TOPIC = {"how", "what", "which", "who", "now", "only", "same", "instead"}
+MAX_TOPIC_WORDS = 6
 
 
 def is_number(value):
@@ -220,14 +229,28 @@ def plain_summary(facts):
 
 
 def topic(question):
-    """'How many orders are there?' -> 'Orders'."""
+    """'How many orders are there?' -> 'Orders'. None if it cannot be cut out cleanly."""
     text = question.strip().rstrip("?.! ").replace("_", " ")
-    text = re.sub(r"^(?:please )?(?:how many|how much is|how much|what is|what's|what was|show me|"
-                  r"tell me|give me|find|count)\s+", "", text, flags=re.IGNORECASE)
-    text = re.sub(r"^(?:the|number of)\s+", "", text, flags=re.IGNORECASE)
+    opener = OPENERS.match(text)
+    if not opener:
+        return None
+    text = re.sub(r"^(?:the|number of)\s+", "", text[opener.end():], flags=re.IGNORECASE)
     text = re.sub(r"\s+(?:are there|is there|do we have|are|is|were)\b", "", text,
                   flags=re.IGNORECASE)
-    return text[:1].upper() + text[1:] if text else "Result"
+    text = " ".join(RELATIVE_SPAN.sub("", text).split())  # the span is said separately
+    words = text.lower().split()
+    if not words or len(words) > MAX_TOPIC_WORDS or NOT_IN_TOPIC & set(words):
+        return None
+    return text[:1].upper() + text[1:]
+
+
+def exact_number(value):
+    """Small figures are said as shown on screen: 99,441 or 2,328.6; large ones rounded."""
+    if abs(value) >= EXACT_BELOW or 0 < abs(value) < 1:
+        return spoken_number(value)
+    if float(value).is_integer():
+        return f"{int(value):,}"
+    return f"{round(value, 2):,}"
 
 
 def single_value(question, column, value):
@@ -237,13 +260,31 @@ def single_value(question, column, value):
     if not is_number(value):
         return f"The answer is {spoken_label(str(value))}."
     unit = f" {unit_of(column)}" if unit_of(column) else ""
-    return f"{topic(question)}: {spoken_number(value)}{unit}."
+    said = f"{exact_number(value)}{unit}."
+    subject = topic(question)
+    return f"{subject}: {said}" if subject else f"The answer is {said}"
+
+
+def with_period(period, text):
+    """Say which time span "last year" turned into."""
+    first = text.split(" ", 1)[0]
+    template = re.match(r"[A-Z][a-z][^:.]*: \d", text)  # "<topic>: <number>."
+    if template or first.lower() in COMMON_WORDS and first != "I":
+        text = text[:1].lower() + text[1:]
+    return f"{period}, {text}"
 
 
 def summarize(question, result):
     """The text to speak for a pipeline result."""
     if result["action"] != "sql":
         return result["message"]  # clarify, refuse, error: no model call
+    text = describe_rows(question, result)
+    period = result.get("period")
+    return with_period(period, text) if period else text
+
+
+def describe_rows(question, result):
+    """What the rows say, before any time span is added."""
     columns, rows = result["columns"], result["rows"]
     if not rows:
         return "I found no matching results."

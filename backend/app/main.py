@@ -13,7 +13,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from app.config import UPLOAD_DIR
-from app.sources import registry
+from app.sources import registry, saved
 from app.voice import pipeline as voice_pipeline
 from app.voice import tts
 
@@ -25,6 +25,7 @@ MAX_AUDIO_BYTES = 10 * 1024 * 1024
 @asynccontextmanager
 async def lifespan(app):
     registry.register_defaults()
+    saved.register_saved()
     voice_pipeline.load_models()
     yield
 
@@ -42,6 +43,7 @@ app.add_middleware(
 
 class Question(BaseModel):
     question: str
+    session_id: str | None = None
 
 
 class NewSource(BaseModel):
@@ -52,10 +54,16 @@ def summary(source):
     return {"name": source.name, "engine": source.engine, "tables": len(source.profile["tables"])}
 
 
-def register(target, name=None):
-    """Add a source, turning failures into a 400 without leaking a password."""
+def register(target, name=None, keep=False):
+    """Add a source, turning failures into a 400 without leaking a password.
+
+    keep: an uploaded file, to be registered again after a restart.
+    """
     try:
-        return summary(registry.add_source(target, name))
+        source = registry.add_source(target, name)
+        if keep:
+            saved.remember(source.name, source.path)
+        return summary(source)
     except Exception as error:
         message = registry.mask(str(error).split("\n")[0])
         raise HTTPException(400, f"Could not add the source: {message}")
@@ -68,7 +76,7 @@ def health():
 
 @app.post("/ask_text")
 def ask_text(body: Question):
-    return voice_pipeline.answer_typed(body.question)
+    return voice_pipeline.answer_typed(body.question, body.session_id)
 
 
 @app.post("/ask_voice")
@@ -113,4 +121,4 @@ def upload_source(file: UploadFile):
         target, number = UPLOAD_DIR / f"{stem}_{number}{suffix}", number + 1
     with target.open("wb") as out:
         shutil.copyfileobj(file.file, out)
-    return register(target, stem)
+    return register(target, stem, keep=True)
