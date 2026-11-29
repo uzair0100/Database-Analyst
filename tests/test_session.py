@@ -2,6 +2,7 @@
 import pytest
 
 from app.session import clarify, dialogue, store
+from app.sql.generator import NO_QUESTIONS
 from made_up import CLUB, MARKET, build, fake_model
 
 SQL = "SELECT count(*) FROM purchases"
@@ -28,7 +29,7 @@ def test_source_is_asked_before_metric_and_options_come_from_it(sources, monkeyp
     assert second["options"] == ["total price", "number of purchases"]  # no "total amount"
     third = ask("number of purchases")
     assert third["action"] == "sql"
-    assert calls[0]["question"] == "show me the top buyer by number of purchases"
+    assert calls[0]["question"] == "show me the top buyer by number of purchases" + NO_QUESTIONS
 
 
 @pytest.mark.parametrize("answer", [
@@ -53,14 +54,12 @@ def test_ordinals_and_partial_names():
     assert match("bananas") is None
 
 
-def test_unmatched_answer_is_asked_once_more_then_dropped(sources, monkeypatch):
+def test_an_unmatched_source_answer_is_not_asked_again(sources, monkeypatch):
     fake_model(monkeypatch, SQL)
-    ask(VAGUE)
-    again = ask("bananas")
-    assert again["action"] == "clarify" and again["message"].startswith("Sorry")
-    last = ask("more bananas")
-    assert last["action"] == "error" and "dropped" in last["message"]
-    assert store.get("s1").pending is None
+    first = ask(VAGUE)["options"][0]
+    result = ask("bananas")
+    assert result["source"] == first
+    assert f"I looked in {first}." in result["assumption"]
 
 
 @pytest.mark.parametrize("question", [
@@ -99,7 +98,7 @@ def test_the_models_own_question_keeps_the_context(sources, monkeypatch):
     calls = fake_model(monkeypatch, clarification, SQL)
     ask("purchases per town in market")
     assert ask("2023")["action"] == "sql"
-    assert calls[1]["question"] == "purchases per town (2023)"
+    assert calls[1]["question"] == "purchases per town (2023)" + NO_QUESTIONS
 
 
 def test_sessions_do_not_share_and_keep_ten_turns(sources, monkeypatch):

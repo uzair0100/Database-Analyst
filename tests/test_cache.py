@@ -33,7 +33,7 @@ def test_re_asking_in_a_conversation_is_free(sources, monkeypatch):
 
 def test_a_follow_up_depends_on_the_previous_query(sources, monkeypatch):
     calls = fake_model(monkeypatch, SQL, {"action": "sql", "sql": SQL, "edit_of_previous": True},
-                       "SELECT count(*) FROM buyers", SQL)
+                       "SELECT count(DISTINCT person_id) FROM buyers", SQL)
     dialogue.answer("how many purchases in market", "a")
     dialogue.answer("only for Lisbon", "a")
     dialogue.answer("how many buyers in market", "b")

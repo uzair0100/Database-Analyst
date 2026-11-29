@@ -12,10 +12,13 @@ from rapidfuzz import fuzz, process
 
 from app.config import setting
 from app.nlp.common_words import COMMON_WORDS
+from app.nlp.entities import near_tables
+from app.nlp.names import containing, without_article
 from app.nlp.schema_picker import long_tail_values, name_words, normalize, singular
 from app.sources.registry import SOURCES
 
 MAX_PHRASE = 3
+MAX_NAME = 4  # words of a partial name
 MIN_LENGTH = 4  # shorter phrases match too many things by chance
 RARE = 50  # a rival this many times rarer than another is taken for a typo in the data
 SOURCE_SCORE = 64  # a database name is expected there, so a looser match is enough
@@ -54,12 +57,18 @@ class Dictionary:
         self.entries = {}  # normalised value -> (value as stored, "table.column")
         self.schema_words = set()
         self.counts = {}  # normalised value -> how many rows hold it
+        self.places = {}  # normalised value -> {(profile number, table)}
+        self.aliases = set()  # keys that are a value without its leading article
+        self.profiles = list(profiles)
         long_tail, ordinary = set(), set()
-        for profile in profiles:
+        for number, profile in enumerate(self.profiles):
             for value, columns in profile.get("values", {}).items():
                 key = clean(value)
                 if key and not key.replace(" ", "").isdigit():
                     self.entries.setdefault(key, (value, columns[0]))
+                    self.places.setdefault(key, set()).update(
+                        (number, column.rsplit(".", 1)[0]) for column in columns
+                    )
             rare_columns = long_tail_values(profile)
             for value in profile.get("values", {}):
                 (long_tail if value in rare_columns else ordinary).add(clean(value))
@@ -73,8 +82,22 @@ class Dictionary:
         for name in SOURCES:  # "in <source name>" must not be "corrected"
             self.schema_words.update(name_words(name))
         self.strict = long_tail - ordinary  # only in very large columns
+        for key in list(self.entries):
+            alias = without_article(key)
+            if alias and alias not in self.entries:
+                self.entries[alias] = self.entries[key]
+                self.places[alias] = self.places[key]
+                self.aliases.add(alias)
         self.keys = list(self.entries)
         self.sounds = [sound(key) for key in self.keys]
+
+    def relevant_to(self, words):
+        """Keys stored near a table the words name, or None if they name none."""
+        near = [near_tables(words, profile) for profile in self.profiles]
+        if not any(near):
+            return None
+        return {key for key, places in self.places.items()
+                if any(table in near[number] for number, table in places)}
 
     def is_common(self, word):
         known = COMMON_WORDS | self.schema_words
@@ -136,18 +159,25 @@ def candidates(words, dictionary):
                 yield start, start + size, phrase
 
 
-def find_matches(words, dictionary, ask, auto, margin):
-    """Every phrase whose best value reaches ASK."""
+def find_matches(words, dictionary, ask, auto, margin, relevant=None):
+    """Every phrase whose best value reaches ASK, among values that fit the question."""
     found = []
     for start, end, phrase in candidates(words, dictionary):
         scored = [
             (score, key) for score, key in score_phrase(phrase, dictionary, ask)
-            if score >= auto or key not in dictionary.strict
+            if (score >= auto or key not in dictionary.strict)
+            and (relevant is None or key in relevant)
         ]
         if scored and scored[0][0] >= ask:
             scored = drop_rare(scored, dictionary, margin)
             found.append({"start": start, "end": end, "scored": scored})
     return found
+
+
+def close_options(scored, auto, margin):
+    """Values near enough to offer: as for a correction, less a small margin."""
+    best = scored[0][0]
+    return [key for score, key in scored if best - score < margin and score >= auto - margin][:3]
 
 
 def adds_nothing(match, others):
@@ -166,7 +196,7 @@ def decide(match, auto, margin):
     scored = match["scored"]
     best = scored[0][0]
     second = scored[1][0] if len(scored) > 1 else 0
-    if best - second < margin:
+    if best - second < margin and len(close_options(scored, auto, margin)) > 1:
         return "ambiguous"
     return "replace" if best >= auto else None
 
@@ -202,9 +232,30 @@ def stored_spellings(transcript, spans, words, dictionary):
             used |= span
             begin, stop = spans[start].start(), spans[start + size - 1].end()
             heard, value = transcript[begin:stop], entry[0]
-            if heard != value and normalize(heard) == normalize(value):
+            alias = " ".join(part) in dictionary.aliases
+            if heard != value and (alias or normalize(heard) == normalize(value)):
                 edits.append((begin, stop, value))
     return edits
+
+
+def partial_names(words, dictionary, relevant, used):
+    """Spans that are part of exactly one stored value: [(start, end, key)]."""
+    found = []
+    for size in range(MAX_NAME, 0, -1):
+        for start in range(len(words) - size + 1):
+            span = set(range(start, start + size))
+            part = words[start:start + size]
+            phrase = " ".join(part)
+            if span & used or "" in part or phrase in dictionary.entries:
+                continue
+            if all(dictionary.is_common(w) for w in part):
+                continue
+            keys = [k for k in containing(phrase, dictionary.keys)
+                    if relevant is None or k in relevant]
+            if len({dictionary.entries[k][0] for k in keys}) == 1:
+                used |= span
+                found.append((start, start + size, keys[0]))
+    return found
 
 
 def source_name_edit(transcript, dictionary, names):
@@ -254,21 +305,35 @@ def correct(transcript, dictionary=None, source_names=None):
         edits.append((begin, stop, name))
         # the name's words are settled: nothing else may correct them
         words = [w if span.end() <= begin else "" for w, span in zip(words, spans)]
-    for match, action in choose(find_matches(words, dictionary, ask, auto, margin), auto, margin):
+    relevant = dictionary.relevant_to([singular(w) for w in words])
+    used = exact_spans(words, dictionary)
+    matches = find_matches(words, dictionary, ask, auto, margin, relevant)
+    for match, action in choose(matches, auto, margin):
         begin, stop = spans[match["start"]].start(), spans[match["end"] - 1].end()
         heard = transcript[begin:stop]
         best, key = match["scored"][0]
+        used.update(range(match["start"], match["end"]))
         if action == "ambiguous":
-            close = [k for score, k in match["scored"] if best - score < margin][:3]
-            if len(close) > 1:
-                ambiguous.append({"heard": heard, "options": close})
+            ambiguous.append({"heard": heard,
+                              "options": close_options(match["scored"], auto, margin)})
             continue
         value, column = dictionary.entries[key]
+        written = value if key in dictionary.aliases else key
         corrections.append({
-            "heard": heard, "corrected": key, "value": value,
+            "heard": heard, "corrected": written, "value": value,
             "table_column": column, "score": round(best, 1),
         })
-        edits.append((begin, stop, key))
+        edits.append((begin, stop, written))
+    # what is left may be part of a longer name
+    for start, end, key in partial_names(words, dictionary, relevant, used):
+        begin, stop = spans[start].start(), spans[end - 1].end()
+        value, column = dictionary.entries[key]
+        corrections.append({
+            "heard": transcript[begin:stop], "corrected": value, "value": value,
+            "table_column": column, "score": 100.0,
+        })
+        edits.append((begin, stop, value))
+        words = ["" if start <= i < end else w for i, w in enumerate(words)]
     edits += stored_spellings(transcript, spans, words, dictionary)
     text = transcript
     for begin, stop, replacement in sorted(edits, reverse=True):

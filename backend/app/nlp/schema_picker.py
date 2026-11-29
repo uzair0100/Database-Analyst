@@ -10,6 +10,7 @@ from dataclasses import dataclass, replace
 from rapidfuzz import fuzz
 
 from app.nlp.common_words import COMMON_WORDS
+from app.nlp.names import MAX_MATCHES, containing
 from app.sql import cache
 from app.sql.dates import asked_unit, full_span
 from app.sql.llm import LLMError, ask_json, estimate_tokens
@@ -98,7 +99,14 @@ def value_hits(question, values, long_tail=frozenset()):
         " ".join(words[i:i + n]) for n in range(1, 5) for i in range(len(words) - n + 1)
     }
     phrases = {p for p in phrases if len(p) > 2 and p not in STOPWORDS and not p.isdigit()}
-    hits = {v: columns for v, columns in values.items() if " ".join(tokens(v)) in phrases}
+    keys = {v: " ".join(tokens(v)) for v in values}
+    hits = {v: values[v] for v, key in keys.items() if key in phrases}
+    # part of a longer name: "paralamas do sucesso"
+    found = {key for key in keys.values()}
+    for phrase in sorted(phrases - found, key=len, reverse=True):
+        matching = containing(phrase, found)
+        if 0 < len(matching) <= MAX_MATCHES:
+            hits.update({v: values[v] for v, key in keys.items() if key in matching})
     # a town called "Sales" must not turn the word "sales" into a place
     return {
         v: columns for v, columns in hits.items()
@@ -146,6 +154,14 @@ def route_with_llm(question, sources):
         reply = ask_json(ROUTER_PROMPT, user)
         cache.put(("route", cache.normalise(user)), replace(reply, seconds=0.0))
     return reply
+
+
+def owned_by(question, scored):
+    """The entry of the one source whose table names the question uses, or None."""
+    from app.nlp.entities import owner  # entities builds on this module
+
+    source = owner(question, [item[0] for item in scored])
+    return next((item for item in scored if item[0] is source), None)
 
 
 def clear_winner(scored):
@@ -208,6 +224,9 @@ def choose_source(question, sources, corrections=()):
     """
     scored = [(source, *score_tables(question, source.profile, corrections)) for source in sources]
     scored.sort(key=lambda item: total_score(item[1]), reverse=True)
+    owned = owned_by(question, scored) if len(scored) > 1 else None
+    if owned:  # it names a table only one database has: that outweighs any value
+        return owned, None, ()
     close = plausible_sources(question, scored)
     if len(close) > 1:
         return None, None, tuple(close)
@@ -349,7 +368,8 @@ def entity_notes(tables, profile):
                 notes.append(
                     f"NOTE: {name}.{key['column']} is new on every row. To count or rank per "
                     f"{parent} entity, join {parent} and GROUP BY {parent}.{other}, never "
-                    f"by {key['column']}."
+                    f"by {key['column']}. \"How many {parent}\" is COUNT(DISTINCT "
+                    f"{parent}.{other})."
                 )
     return notes[:3]
 

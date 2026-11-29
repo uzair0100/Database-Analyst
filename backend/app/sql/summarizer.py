@@ -11,6 +11,7 @@ from app.nlp.common_words import COMMON_WORDS
 from app.nlp.schema_picker import name_words, singular
 from app.sql import cache
 from app.sql.llm import LLMError, ask_json
+from app.sql.spoken import STRAY, acceptable, written_period
 
 SYSTEM = (
     "Write 1-2 sentences, under 35 words, for speaking aloud. Say what matters, don't read "
@@ -39,7 +40,8 @@ OPENERS = re.compile(
     r"show me|tell me|give me|find|count|(?=total|average|number of))\s*", re.IGNORECASE)
 RELATIVE_SPAN = re.compile(r"\b(?:in |during |for )?(?:the )?(?:last|past|previous) "
                            r"(year|quarter|month|week)\b", re.IGNORECASE)
-NOT_IN_TOPIC = {"how", "what", "which", "who", "now", "only", "same", "instead"}
+NOT_IN_TOPIC = {"how", "what", "which", "who", "now", "only", "same", "instead",
+                "does", "do", "did", "have", "has", "had", "came", "come", "i", "you"}
 MAX_TOPIC_WORDS = 6
 
 
@@ -176,15 +178,21 @@ def compute_facts(columns, rows, sql=None):
 
 def written(facts):
     """The facts with every number written the way it should be said."""
-    return {k: spoken_number(v) if is_number(v) and k != "peak_period" else v
-            for k, v in facts.items()}
+    def say(key, value):
+        if is_number(value) and key != "peak_period":
+            return spoken_number(value)
+        return written_period(value) if isinstance(value, str) else value
+
+    return {k: say(k, v) for k, v in facts.items()}
 
 
 def build_user_prompt(question, columns, rows, facts):
     def cell(value):
         if is_number(value):
             return spoken_number(value)
-        return spoken_label(value[:60]) if isinstance(value, str) else value
+        if isinstance(value, str):
+            return spoken_label(written_period(value[:60]))
+        return value
 
     names = [spoken_label(c) for c in columns[:MAX_COLUMNS_SENT]]
     shown = [[cell(v) for v in row[:MAX_COLUMNS_SENT]] for row in rows[:MAX_ROWS_SENT]]
@@ -225,7 +233,9 @@ def plain_summary(facts):
     count = facts["row_count"]
     text = f"I found {spoken_number(count)} result{'s' if count != 1 else ''}."
     if facts.get("max_label") is not None:
-        text += f" The highest is {facts['max_label']} with {spoken_number(facts['max'])}."
+        label = written_period(str(facts["max_label"]))
+        if not STRAY.search(label):  # an id is not worth reading out
+            text += f" The highest is {label} with {spoken_number(facts['max'])}."
     return text
 
 
@@ -281,7 +291,9 @@ def summarize(question, result):
         return result["message"]  # clarify, refuse, error: no model call
     text = describe_rows(question, result)
     period = result.get("period")
-    return with_period(period, text) if period else text
+    text = with_period(period, text) if period else text
+    assumption = result.get("assumption")
+    return f"{text} {assumption}" if assumption else text
 
 
 def describe_rows(question, result):
@@ -301,4 +313,5 @@ def describe_rows(question, result):
         except (LLMError, AttributeError):
             text = ""
     text = remove_currency(text, columns)[:400]
-    return text if text and numbers_are_supported(text, user) else plain_summary(facts)
+    usable = text and acceptable(text, question) and numbers_are_supported(text, user)
+    return text if usable else plain_summary(facts)

@@ -9,6 +9,7 @@ import re
 import sqlglot
 from sqlglot import exp
 
+from app.nlp.entities import owner
 from app.nlp.schema_picker import LOW_SCORE, named_source, score_tables, total_score
 from app.sql.guard import DIALECTS
 
@@ -36,6 +37,9 @@ def stay_on(question, previous, sources):
     named, _ = named_source(question, sources.values())
     if named:
         return here if named is here else None
+    owned = owner(question, sources.values())
+    if owned is not None and owned is not here:
+        return None
     total, hits = matches(question, here)
     if total > 0 or hits:
         return here

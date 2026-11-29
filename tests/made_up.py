@@ -1,7 +1,7 @@
 """Made-up databases and a scripted model shared by the conversation tests."""
 import sqlite3
 
-from app.nlp import schema_picker
+from app.nlp import corrector, schema_picker
 from app.session import store
 from app.sources import registry
 from app.sql import pipeline
@@ -36,6 +36,8 @@ def build(folder, monkeypatch, **scripts):
         connection.close()
         registry.add_source(str(folder / f"{name}.db"))
     monkeypatch.setattr(pipeline, "SOURCES", registry.SOURCES)
+    monkeypatch.setattr(corrector, "SOURCES", registry.SOURCES)
+    corrector.cache.clear()
     monkeypatch.setattr(store, "SESSIONS", type(store.SESSIONS)())
 
     def no_router(*args):

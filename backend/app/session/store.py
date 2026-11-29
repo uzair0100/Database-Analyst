@@ -23,7 +23,7 @@ class Pending:
     source: str = None  # the source already chosen, if any
     follow_up: bool = False
     ambiguous: tuple = ()  # for kind value: the unsure words
-    tries: int = 0
+    limited: bool = False  # the user had already been asked something else
 
 
 @dataclass
