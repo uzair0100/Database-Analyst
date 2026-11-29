@@ -1,7 +1,7 @@
 # Voice Data Analyst
 
 Speak a business question; the system writes safe SQL, shows a chart, a table and the SQL,
-and speaks a short summary. **Status: Milestone 5A** (spoken or typed question to safe SQL, chart, table and spoken summary;
+and speaks a short summary. **Status: Milestone 5** (spoken or typed question to safe SQL, chart, table and spoken summary;
 clarification questions, follow-ups and relative dates within a conversation).
 
 ## Student
@@ -16,7 +16,7 @@ Voice Data Analyst
 | Speech-to-text | faster-whisper `base.en` / `small.en` | local, CPU |
 | Text-to-speech | Piper `en_US-lessac-medium` | local, CPU |
 | LLM (primary) | Groq `openai/gpt-oss-120b` | cloud |
-| LLM (fallback) | Groq `qwen/qwen3.8-27b` | cloud |
+| LLM (fallbacks) | Groq `qwen/qwen3.8-27b`, then `openai/gpt-oss-20b` | cloud |
 
 ## What runs locally
 Speech-to-text, text-to-speech, PostgreSQL, SQLite, the backend and the frontend.
@@ -33,7 +33,7 @@ Needs Python 3.11, Node 24 and PostgreSQL 19.
    .\.venv\Scripts\python.exe -m pip install -r requirements.txt
    ```
 3. Settings: `Copy-Item .env.example .env`, then fill in `.env`
-   (`GROQ_API_KEY`, the two database passwords, `LLM_PRIMARY`, `LLM_FALLBACK`).
+   (`GROQ_API_KEY`, the two database passwords, `LLM_MODELS`).
    The server registers the sources listed in `DEFAULT_SOURCES` (`name:VARIABLE`, comma separated).
    In database URLs write `@` inside a password as `%40`.
 4. Load data and create the read-only user:
@@ -83,6 +83,18 @@ The server also offers `/ask_voice` and `/audio/{id}.wav`.
 ```powershell
 .\.venv\Scripts\python.exe -m pytest ..\tests
 ```
+
+## Safety
+Questions are checked before any model call, SQL is parsed and checked before it runs, and the
+database is opened read-only. Columns that look like personal data or secrets are never shown;
+they can only be counted or used as filters.
+
+## Evaluation (from the project folder)
+```powershell
+backend\.venv\Scripts\python.exe eval\record_set.py
+backend\.venv\Scripts\python.exe eval\run_all.py --label final
+```
+See `docs/notes/M5B.md`. Results are in `eval/results/`.
 
 ## Checks (from `backend/`)
 ```powershell

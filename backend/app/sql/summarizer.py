@@ -9,6 +9,7 @@ import re
 
 from app.nlp.common_words import COMMON_WORDS
 from app.nlp.schema_picker import name_words, singular
+from app.sql import cache
 from app.sql.llm import LLMError, ask_json
 
 SYSTEM = (
@@ -292,9 +293,12 @@ def describe_rows(question, result):
         return single_value(question, columns[0], rows[0][0])
     facts = compute_facts(columns, rows, result["sql"])
     user = build_user_prompt(question, columns, rows, facts)
-    try:
-        text = str(ask_json(SYSTEM, user).data.get("summary", "")).strip()
-    except (LLMError, AttributeError):
-        text = ""
+    text = cache.get(("summary", user))
+    if text is None:
+        try:
+            text = str(ask_json(SYSTEM, user).data.get("summary", "")).strip()
+            cache.put(("summary", user), text)
+        except (LLMError, AttributeError):
+            text = ""
     text = remove_currency(text, columns)[:400]
     return text if text and numbers_are_supported(text, user) else plain_summary(facts)

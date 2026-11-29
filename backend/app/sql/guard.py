@@ -12,7 +12,11 @@ from sqlglot import exp
 from sqlglot.errors import SqlglotError
 
 from app.config import MAX_ROWS
+from app.sql.privacy import exposes_personal_data
 
+PERSONAL_DATA = (
+    "That would expose personal data, so I can't show it. I can count or summarise it instead."
+)
 DIALECTS = {"postgresql": "postgres", "sqlite": "sqlite", "duckdb": "duckdb"}
 DEFAULT_SCHEMA = {"postgres": "public", "sqlite": "main", "duckdb": "main"}
 
@@ -148,5 +152,7 @@ def check(sql, engine_name, allowed_tables):
     problem = check_tables(tree, dialect, allowed_tables)
     if problem:
         return problem
+    if exposes_personal_data(tree, allowed_tables):
+        return reject(PERSONAL_DATA, True)
     safe_sql = add_limit(tree).sql(dialect=dialect, comments=False)
     return GuardResult(True, safe_sql, "", False)

@@ -1,0 +1,1323 @@
+{
+  "run": {
+    "date": "2026-11-29T20:31",
+    "commit": "39d1632",
+    "whisper": "base.en",
+    "llm": "openai/gpt-oss-120b",
+    "llm_fallback": "qwen/qwen3.8-27b"
+  },
+  "summary": [
+    {
+      "set": "Recorded (human)",
+      "questions": 30,
+      "domain_values": 35,
+      "raw_correct": 18,
+      "raw_accuracy": 51.4,
+      "corrected_correct": 21,
+      "corrected_accuracy": 60.0,
+      "fixes": 3,
+      "false_corrections": 0,
+      "other_wrong_changes": 2,
+      "clarify_instead_of_guess": 8,
+      "clarify_with_right_option": 3,
+      "source_name_heard": 29
+    },
+    {
+      "set": "Synthetic (Piper voice)",
+      "questions": 30,
+      "domain_values": 35,
+      "raw_correct": 20,
+      "raw_accuracy": 57.1,
+      "corrected_correct": 25,
+      "corrected_accuracy": 71.4,
+      "fixes": 5,
+      "false_corrections": 0,
+      "other_wrong_changes": 0,
+      "clarify_instead_of_guess": 2,
+      "clarify_with_right_option": 1,
+      "source_name_heard": 30
+    }
+  ],
+  "details": {
+    "Recorded (human)": [
+      {
+        "id": "q01",
+        "source": "olist",
+        "question": "How many customers are in sao paulo in olist?",
+        "raw_text": "How many customers are in sao paulo in olist?",
+        "corrected_text": "How many customers are in sao paulo in olist?",
+        "values": [
+          {
+            "value": "sao paulo",
+            "raw": true,
+            "corrected": true
+          }
+        ],
+        "fixes": 0,
+        "false_corrections": [],
+        "other_wrong_changes": [],
+        "clarify": [],
+        "right_option_offered": null,
+        "source_name_heard": true
+      },
+      {
+        "id": "q02",
+        "source": "olist",
+        "question": "How many orders came from rio de janeiro in olist?",
+        "raw_text": "How many orders came from rio de janeiro, olist?",
+        "corrected_text": "How many orders came from rio de janeiro, olist?",
+        "values": [
+          {
+            "value": "rio de janeiro",
+            "raw": true,
+            "corrected": true
+          }
+        ],
+        "fixes": 0,
+        "false_corrections": [],
+        "other_wrong_changes": [],
+        "clarify": [],
+        "right_option_offered": null,
+        "source_name_heard": true
+      },
+      {
+        "id": "q03",
+        "source": "olist",
+        "question": "How many customers are in sao bernardo do campo in olist?",
+        "raw_text": "How many customers are in Saub Bernardo, Do Campo in olist,",
+        "corrected_text": "How many customers are in Saub sao bernardo do campo in olist,",
+        "values": [
+          {
+            "value": "sao bernardo do campo",
+            "raw": false,
+            "corrected": true
+          }
+        ],
+        "fixes": 1,
+        "false_corrections": [],
+        "other_wrong_changes": [],
+        "clarify": [],
+        "right_option_offered": null,
+        "source_name_heard": true
+      },
+      {
+        "id": "q04",
+        "source": "olist",
+        "question": "What is the total payment value for customers in ribeirao preto in olist?",
+        "raw_text": "What is the total payment value for customers in Rippiro, pronto in olist?",
+        "corrected_text": "What is the total payment value for customers in Rippiro, pronto in olist?",
+        "values": [
+          {
+            "value": "ribeirao preto",
+            "raw": false,
+            "corrected": false
+          }
+        ],
+        "fixes": 0,
+        "false_corrections": [],
+        "other_wrong_changes": [],
+        "clarify": [
+          "pronto? porto, portao, toronto"
+        ],
+        "right_option_offered": false,
+        "source_name_heard": true
+      },
+      {
+        "id": "q05",
+        "source": "olist",
+        "question": "How many orders came from florianopolis in olist?",
+        "raw_text": "How many orders came from Florian, no polish in olist?",
+        "corrected_text": "How many orders came from floriano, no polish in olist?",
+        "values": [
+          {
+            "value": "florianopolis",
+            "raw": false,
+            "corrected": false
+          }
+        ],
+        "fixes": 0,
+        "false_corrections": [],
+        "other_wrong_changes": [
+          "Florian -> floriano"
+        ],
+        "clarify": [],
+        "right_option_offered": null,
+        "source_name_heard": true
+      },
+      {
+        "id": "q06",
+        "source": "olist",
+        "question": "How many sellers are in curitiba in olist?",
+        "raw_text": "How many sellers are in Curitiba in oldest?",
+        "corrected_text": "How many sellers are in curitiba in oldest?",
+        "values": [
+          {
+            "value": "curitiba",
+            "raw": true,
+            "corrected": true
+          }
+        ],
+        "fixes": 0,
+        "false_corrections": [],
+        "other_wrong_changes": [],
+        "clarify": [],
+        "right_option_offered": null,
+        "source_name_heard": false
+      },
+      {
+        "id": "q07",
+        "source": "olist",
+        "question": "Compare the number of customers in campinas and guarulhos in olist.",
+        "raw_text": "number of customers in campinas and guar no lis osts in otest.",
+        "corrected_text": "number of customers in campinas and guar no lis osts in olist.",
+        "values": [
+          {
+            "value": "campinas",
+            "raw": true,
+            "corrected": true
+          },
+          {
+            "value": "guarulhos",
+            "raw": false,
+            "corrected": false
+          }
+        ],
+        "fixes": 0,
+        "false_corrections": [],
+        "other_wrong_changes": [],
+        "clarify": [
+          "guar? guara, guaira, guarai",
+          "no lis? anapolis, eunapolis, nilopolis"
+        ],
+        "right_option_offered": false,
+        "source_name_heard": true
+      },
+      {
+        "id": "q08",
+        "source": "olist",
+        "question": "How many sellers are in ibitinga in olist?",
+        "raw_text": "How many sellers are in EB, Tinga, in Olist?",
+        "corrected_text": "How many sellers are in EB, Tinga, in Olist?",
+        "values": [
+          {
+            "value": "ibitinga",
+            "raw": false,
+            "corrected": false
+          }
+        ],
+        "fixes": 0,
+        "false_corrections": [],
+        "other_wrong_changes": [],
+        "clarify": [
+          "EB, Tinga? ibitinga, tabatinga"
+        ],
+        "right_option_offered": true,
+        "source_name_heard": true
+      },
+      {
+        "id": "q09",
+        "source": "olist",
+        "question": "Compare the number of customers in the states SP and RJ in olist.",
+        "raw_text": "number of customers in the state, sp and rj in olist.",
+        "corrected_text": "number of customers in the state, sp and rj in olist.",
+        "values": [
+          {
+            "value": "SP",
+            "raw": true,
+            "corrected": true
+          },
+          {
+            "value": "RJ",
+            "raw": true,
+            "corrected": true
+          }
+        ],
+        "fixes": 0,
+        "false_corrections": [],
+        "other_wrong_changes": [],
+        "clarify": [],
+        "right_option_offered": null,
+        "source_name_heard": true
+      },
+      {
+        "id": "q10",
+        "source": "olist",
+        "question": "How many payments were made by boleto in olist?",
+        "raw_text": "How many payments were made by Bo Lato in Olist?",
+        "corrected_text": "How many payments were made by boleto in Olist?",
+        "values": [
+          {
+            "value": "boleto",
+            "raw": false,
+            "corrected": true
+          }
+        ],
+        "fixes": 1,
+        "false_corrections": [],
+        "other_wrong_changes": [],
+        "clarify": [],
+        "right_option_offered": null,
+        "source_name_heard": true
+      },
+      {
+        "id": "q11",
+        "source": "olist",
+        "question": "What is the total payment value by credit card in olist?",
+        "raw_text": "is the total payment value by credit card in olist.",
+        "corrected_text": "is the total payment value by credit card in olist.",
+        "values": [
+          {
+            "value": "credit_card",
+            "raw": true,
+            "corrected": true
+          }
+        ],
+        "fixes": 0,
+        "false_corrections": [],
+        "other_wrong_changes": [],
+        "clarify": [],
+        "right_option_offered": null,
+        "source_name_heard": true
+      },
+      {
+        "id": "q12",
+        "source": "olist",
+        "question": "How many payments used voucher or debit card in olist?",
+        "raw_text": "payments used voucher or debit card in olist.",
+        "corrected_text": "payments used voucher or debit card in olist.",
+        "values": [
+          {
+            "value": "voucher",
+            "raw": true,
+            "corrected": true
+          },
+          {
+            "value": "debit_card",
+            "raw": true,
+            "corrected": true
+          }
+        ],
+        "fixes": 0,
+        "false_corrections": [],
+        "other_wrong_changes": [],
+        "clarify": [],
+        "right_option_offered": null,
+        "source_name_heard": true
+      },
+      {
+        "id": "q13",
+        "source": "olist",
+        "question": "How many products are in the health beauty category in olist?",
+        "raw_text": "How many products are in health beauty category in olist?",
+        "corrected_text": "How many products are in health beauty category in olist?",
+        "values": [
+          {
+            "value": "health_beauty",
+            "raw": true,
+            "corrected": true
+          }
+        ],
+        "fixes": 0,
+        "false_corrections": [],
+        "other_wrong_changes": [],
+        "clarify": [],
+        "right_option_offered": null,
+        "source_name_heard": true
+      },
+      {
+        "id": "q14",
+        "source": "olist",
+        "question": "What is the total sales value of the bed bath table category in olist?",
+        "raw_text": "total sales value of the bad part table category in olist.",
+        "corrected_text": "total sales value of the bad part table category in olist.",
+        "values": [
+          {
+            "value": "bed_bath_table",
+            "raw": false,
+            "corrected": false
+          }
+        ],
+        "fixes": 0,
+        "false_corrections": [],
+        "other_wrong_changes": [],
+        "clarify": [],
+        "right_option_offered": null,
+        "source_name_heard": true
+      },
+      {
+        "id": "q15",
+        "source": "olist",
+        "question": "How many products are in cama mesa banho in olist?",
+        "raw_text": "How many products are in cama mesa banho in olist?",
+        "corrected_text": "How many products are in cama mesa banho in olist?",
+        "values": [
+          {
+            "value": "cama_mesa_banho",
+            "raw": true,
+            "corrected": true
+          }
+        ],
+        "fixes": 0,
+        "false_corrections": [],
+        "other_wrong_changes": [],
+        "clarify": [],
+        "right_option_offered": null,
+        "source_name_heard": true
+      },
+      {
+        "id": "q16",
+        "source": "chinook",
+        "question": "How many albums does Iron Maiden have in chinook?",
+        "raw_text": "album, does Iron Maiden have in chinook?",
+        "corrected_text": "album, does Iron Maiden have in chinook?",
+        "values": [
+          {
+            "value": "Iron Maiden",
+            "raw": true,
+            "corrected": true
+          }
+        ],
+        "fixes": 0,
+        "false_corrections": [],
+        "other_wrong_changes": [],
+        "clarify": [],
+        "right_option_offered": null,
+        "source_name_heard": true
+      },
+      {
+        "id": "q17",
+        "source": "chinook",
+        "question": "How many tracks does Led Zeppelin have in chinook?",
+        "raw_text": "X does let Zeppelin have in chinook.",
+        "corrected_text": "X does let Zeppelin have in chinook.",
+        "values": [
+          {
+            "value": "Led Zeppelin",
+            "raw": false,
+            "corrected": false
+          }
+        ],
+        "fixes": 0,
+        "false_corrections": [],
+        "other_wrong_changes": [],
+        "clarify": [
+          "let Zeppelin? led zeppelin, led zeppelin ii"
+        ],
+        "right_option_offered": true,
+        "source_name_heard": true
+      },
+      {
+        "id": "q18",
+        "source": "chinook",
+        "question": "How many tracks are by Antônio Carlos Jobim in chinook?",
+        "raw_text": "how many tracks are by Antonio Carlos Jobim in chinook",
+        "corrected_text": "how many tracks are by Antônio Carlos Jobim in chinook",
+        "values": [
+          {
+            "value": "Antônio Carlos Jobim",
+            "raw": true,
+            "corrected": true
+          }
+        ],
+        "fixes": 0,
+        "false_corrections": [],
+        "other_wrong_changes": [],
+        "clarify": [],
+        "right_option_offered": null,
+        "source_name_heard": true
+      },
+      {
+        "id": "q19",
+        "source": "chinook",
+        "question": "List the albums by Legião Urbana in chinook.",
+        "raw_text": "list the albums by Li La Guiao, Gurbana, in chinook.",
+        "corrected_text": "list the albums by Li La Guiao, Gurbana, in chinook.",
+        "values": [
+          {
+            "value": "Legião Urbana",
+            "raw": false,
+            "corrected": false
+          }
+        ],
+        "fixes": 0,
+        "false_corrections": [],
+        "other_wrong_changes": [],
+        "clarify": [],
+        "right_option_offered": null,
+        "source_name_heard": true
+      },
+      {
+        "id": "q20",
+        "source": "chinook",
+        "question": "List the albums by Os Paralamas Do Sucesso in chinook.",
+        "raw_text": "album by o s para para lemas do successo in chinook,",
+        "corrected_text": "album by o s para para lemas do sucesso in chinook,",
+        "values": [
+          {
+            "value": "Os Paralamas Do Sucesso",
+            "raw": false,
+            "corrected": false
+          }
+        ],
+        "fixes": 0,
+        "false_corrections": [],
+        "other_wrong_changes": [],
+        "clarify": [
+          "para? parai, parau",
+          "para? parai, parau"
+        ],
+        "right_option_offered": false,
+        "source_name_heard": true
+      },
+      {
+        "id": "q21",
+        "source": "chinook",
+        "question": "How many tracks does Cássia Eller have in chinook?",
+        "raw_text": "How many tracks does Casia, L.R. have in chinook?",
+        "corrected_text": "How many tracks does cassia, L.R. have in chinook?",
+        "values": [
+          {
+            "value": "Cássia Eller",
+            "raw": false,
+            "corrected": false
+          }
+        ],
+        "fixes": 0,
+        "false_corrections": [],
+        "other_wrong_changes": [],
+        "clarify": [],
+        "right_option_offered": null,
+        "source_name_heard": true
+      },
+      {
+        "id": "q22",
+        "source": "chinook",
+        "question": "How many albums does Mötley Crüe have in chinook?",
+        "raw_text": "How many albums does Motley crew have in chinook?",
+        "corrected_text": "How many albums does motley crue have in chinook?",
+        "values": [
+          {
+            "value": "Mötley Crüe",
+            "raw": false,
+            "corrected": true
+          }
+        ],
+        "fixes": 1,
+        "false_corrections": [],
+        "other_wrong_changes": [],
+        "clarify": [],
+        "right_option_offered": null,
+        "source_name_heard": true
+      },
+      {
+        "id": "q23",
+        "source": "chinook",
+        "question": "How many tracks are in the Bossa Nova genre in chinook?",
+        "raw_text": "How many tracks are in boza, nova, genre in chinook?",
+        "corrected_text": "How many tracks are in boza, nova, genre in chinook?",
+        "values": [
+          {
+            "value": "Bossa Nova",
+            "raw": false,
+            "corrected": false
+          }
+        ],
+        "fixes": 0,
+        "false_corrections": [],
+        "other_wrong_changes": [],
+        "clarify": [
+          "boza, nova? bossa nova, boa nova"
+        ],
+        "right_option_offered": true,
+        "source_name_heard": true
+      },
+      {
+        "id": "q24",
+        "source": "chinook",
+        "question": "How many tracks are in the Heavy Metal genre in chinook?",
+        "raw_text": "tracks are in the heavy metal genre in chinook.",
+        "corrected_text": "tracks are in the Heavy Metal genre in chinook.",
+        "values": [
+          {
+            "value": "Heavy Metal",
+            "raw": true,
+            "corrected": true
+          }
+        ],
+        "fixes": 0,
+        "false_corrections": [],
+        "other_wrong_changes": [],
+        "clarify": [],
+        "right_option_offered": null,
+        "source_name_heard": true
+      },
+      {
+        "id": "q25",
+        "source": "chinook",
+        "question": "What are the total sales of the Hip Hop/Rap genre in chinook?",
+        "raw_text": "portal sales of hip hop slash trap genre in chinook.",
+        "corrected_text": "portal sales of hip hop slash traipu genre in chinook.",
+        "values": [
+          {
+            "value": "Hip Hop/Rap",
+            "raw": false,
+            "corrected": false
+          }
+        ],
+        "fixes": 0,
+        "false_corrections": [],
+        "other_wrong_changes": [
+          "trap -> traipu"
+        ],
+        "clarify": [
+          "portal? portel, portela, portugal"
+        ],
+        "right_option_offered": false,
+        "source_name_heard": true
+      },
+      {
+        "id": "q26",
+        "source": "chinook",
+        "question": "Compare the number of Jazz and Blues tracks in chinook.",
+        "raw_text": "number of jazz and blues tracks in chinook",
+        "corrected_text": "number of Jazz and Blues tracks in chinook",
+        "values": [
+          {
+            "value": "Jazz",
+            "raw": true,
+            "corrected": true
+          },
+          {
+            "value": "Blues",
+            "raw": true,
+            "corrected": true
+          }
+        ],
+        "fixes": 0,
+        "false_corrections": [],
+        "other_wrong_changes": [],
+        "clarify": [],
+        "right_option_offered": null,
+        "source_name_heard": true
+      },
+      {
+        "id": "q27",
+        "source": "chinook",
+        "question": "How many invoices were billed to São José dos Campos in chinook?",
+        "raw_text": "How many invoices were built to sao, doze, dos, campos, in chinook?",
+        "corrected_text": "How many invoices were built to sao, doze, dos, campos, in chinook?",
+        "values": [
+          {
+            "value": "São José dos Campos",
+            "raw": false,
+            "corrected": false
+          }
+        ],
+        "fixes": 0,
+        "false_corrections": [],
+        "other_wrong_changes": [],
+        "clarify": [
+          "campos, in? campos novos, campinas"
+        ],
+        "right_option_offered": false,
+        "source_name_heard": true
+      },
+      {
+        "id": "q28",
+        "source": "chinook",
+        "question": "What is the total invoice amount from Czech Republic in chinook?",
+        "raw_text": "is the total invoice amount from Jack Republic in chinook",
+        "corrected_text": "is the total invoice amount from Jack Republic in chinook",
+        "values": [
+          {
+            "value": "Czech Republic",
+            "raw": false,
+            "corrected": false
+          }
+        ],
+        "fixes": 0,
+        "false_corrections": [],
+        "other_wrong_changes": [],
+        "clarify": [],
+        "right_option_offered": null,
+        "source_name_heard": true
+      },
+      {
+        "id": "q29",
+        "source": "chinook",
+        "question": "How many customers are in United Kingdom in chinook?",
+        "raw_text": "customers are in united kingdom in chinook",
+        "corrected_text": "customers are in United Kingdom in chinook",
+        "values": [
+          {
+            "value": "United Kingdom",
+            "raw": true,
+            "corrected": true
+          }
+        ],
+        "fixes": 0,
+        "false_corrections": [],
+        "other_wrong_changes": [],
+        "clarify": [],
+        "right_option_offered": null,
+        "source_name_heard": true
+      },
+      {
+        "id": "q30",
+        "source": "chinook",
+        "question": "Compare the total invoice amount for Germany and France in chinook.",
+        "raw_text": "compare the total invoice amount for Germany and for us in chinook.",
+        "corrected_text": "compare the total invoice amount for Germany and for us in chinook.",
+        "values": [
+          {
+            "value": "Germany",
+            "raw": true,
+            "corrected": true
+          },
+          {
+            "value": "France",
+            "raw": false,
+            "corrected": false
+          }
+        ],
+        "fixes": 0,
+        "false_corrections": [],
+        "other_wrong_changes": [],
+        "clarify": [],
+        "right_option_offered": null,
+        "source_name_heard": true
+      }
+    ],
+    "Synthetic (Piper voice)": [
+      {
+        "id": "q01",
+        "source": "olist",
+        "question": "How many customers are in sao paulo in olist?",
+        "raw_text": "How many customers are in sao paulo in olist?",
+        "corrected_text": "How many customers are in sao paulo in olist?",
+        "values": [
+          {
+            "value": "sao paulo",
+            "raw": true,
+            "corrected": true
+          }
+        ],
+        "fixes": 0,
+        "false_corrections": [],
+        "other_wrong_changes": [],
+        "clarify": [],
+        "right_option_offered": null,
+        "source_name_heard": true
+      },
+      {
+        "id": "q02",
+        "source": "olist",
+        "question": "How many orders came from rio de janeiro in olist?",
+        "raw_text": "How many orders came from rio de janeiro in olist?",
+        "corrected_text": "How many orders came from rio de janeiro in olist?",
+        "values": [
+          {
+            "value": "rio de janeiro",
+            "raw": true,
+            "corrected": true
+          }
+        ],
+        "fixes": 0,
+        "false_corrections": [],
+        "other_wrong_changes": [],
+        "clarify": [],
+        "right_option_offered": null,
+        "source_name_heard": true
+      },
+      {
+        "id": "q03",
+        "source": "olist",
+        "question": "How many customers are in sao bernardo do campo in olist?",
+        "raw_text": "How many customers are in Sal Bernardo Du Campo in olist?",
+        "corrected_text": "How many customers are in Sal sao bernardo do campo in olist?",
+        "values": [
+          {
+            "value": "sao bernardo do campo",
+            "raw": false,
+            "corrected": true
+          }
+        ],
+        "fixes": 1,
+        "false_corrections": [],
+        "other_wrong_changes": [],
+        "clarify": [],
+        "right_option_offered": null,
+        "source_name_heard": true
+      },
+      {
+        "id": "q04",
+        "source": "olist",
+        "question": "What is the total payment value for customers in ribeirao preto in olist?",
+        "raw_text": "What is the total payment value for customers and Ribeiro prito in olist?",
+        "corrected_text": "What is the total payment value for customers and ribeirao preto in olist?",
+        "values": [
+          {
+            "value": "ribeirao preto",
+            "raw": false,
+            "corrected": true
+          }
+        ],
+        "fixes": 1,
+        "false_corrections": [],
+        "other_wrong_changes": [],
+        "clarify": [],
+        "right_option_offered": null,
+        "source_name_heard": true
+      },
+      {
+        "id": "q05",
+        "source": "olist",
+        "question": "How many orders came from florianopolis in olist?",
+        "raw_text": "How many orders came from Florian Opolis in Olist?",
+        "corrected_text": "How many orders came from florianopolis in Olist?",
+        "values": [
+          {
+            "value": "florianopolis",
+            "raw": false,
+            "corrected": true
+          }
+        ],
+        "fixes": 1,
+        "false_corrections": [],
+        "other_wrong_changes": [],
+        "clarify": [],
+        "right_option_offered": null,
+        "source_name_heard": true
+      },
+      {
+        "id": "q06",
+        "source": "olist",
+        "question": "How many sellers are in curitiba in olist?",
+        "raw_text": "How many sellers are in curateba in olist?",
+        "corrected_text": "How many sellers are in curateba in olist?",
+        "values": [
+          {
+            "value": "curitiba",
+            "raw": false,
+            "corrected": false
+          }
+        ],
+        "fixes": 0,
+        "false_corrections": [],
+        "other_wrong_changes": [],
+        "clarify": [],
+        "right_option_offered": null,
+        "source_name_heard": true
+      },
+      {
+        "id": "q07",
+        "source": "olist",
+        "question": "Compare the number of customers in campinas and guarulhos in olist.",
+        "raw_text": "compare the number of customers and campinas and gorillos in olist",
+        "corrected_text": "compare the number of customers and campinas and gorillos in olist",
+        "values": [
+          {
+            "value": "campinas",
+            "raw": true,
+            "corrected": true
+          },
+          {
+            "value": "guarulhos",
+            "raw": false,
+            "corrected": false
+          }
+        ],
+        "fixes": 0,
+        "false_corrections": [],
+        "other_wrong_changes": [],
+        "clarify": [
+          "gorillos? guarulhos, sao carlos"
+        ],
+        "right_option_offered": true,
+        "source_name_heard": true
+      },
+      {
+        "id": "q08",
+        "source": "olist",
+        "question": "How many sellers are in ibitinga in olist?",
+        "raw_text": "How many sellers are in Ibai Dinga in olist?",
+        "corrected_text": "How many sellers are in ibitinga in olist?",
+        "values": [
+          {
+            "value": "ibitinga",
+            "raw": false,
+            "corrected": true
+          }
+        ],
+        "fixes": 1,
+        "false_corrections": [],
+        "other_wrong_changes": [],
+        "clarify": [],
+        "right_option_offered": null,
+        "source_name_heard": true
+      },
+      {
+        "id": "q09",
+        "source": "olist",
+        "question": "Compare the number of customers in the states SP and RJ in olist.",
+        "raw_text": "Compare the number of customers in the state's SB and RJ in olist",
+        "corrected_text": "Compare the number of customers in the state's SB and rj in olist",
+        "values": [
+          {
+            "value": "SP",
+            "raw": false,
+            "corrected": false
+          },
+          {
+            "value": "RJ",
+            "raw": true,
+            "corrected": true
+          }
+        ],
+        "fixes": 0,
+        "false_corrections": [],
+        "other_wrong_changes": [],
+        "clarify": [],
+        "right_option_offered": null,
+        "source_name_heard": true
+      },
+      {
+        "id": "q10",
+        "source": "olist",
+        "question": "How many payments were made by boleto in olist?",
+        "raw_text": "How many payments were made by Bellido in olist?",
+        "corrected_text": "How many payments were made by Bellido in olist?",
+        "values": [
+          {
+            "value": "boleto",
+            "raw": false,
+            "corrected": false
+          }
+        ],
+        "fixes": 0,
+        "false_corrections": [],
+        "other_wrong_changes": [],
+        "clarify": [],
+        "right_option_offered": null,
+        "source_name_heard": true
+      },
+      {
+        "id": "q11",
+        "source": "olist",
+        "question": "What is the total payment value by credit card in olist?",
+        "raw_text": "What is the total payment value by credit card in olist?",
+        "corrected_text": "What is the total payment value by credit card in olist?",
+        "values": [
+          {
+            "value": "credit_card",
+            "raw": true,
+            "corrected": true
+          }
+        ],
+        "fixes": 0,
+        "false_corrections": [],
+        "other_wrong_changes": [],
+        "clarify": [],
+        "right_option_offered": null,
+        "source_name_heard": true
+      },
+      {
+        "id": "q12",
+        "source": "olist",
+        "question": "How many payments used voucher or debit card in olist?",
+        "raw_text": "How many payments used voucher or debit card in olist?",
+        "corrected_text": "How many payments used voucher or debit card in olist?",
+        "values": [
+          {
+            "value": "voucher",
+            "raw": true,
+            "corrected": true
+          },
+          {
+            "value": "debit_card",
+            "raw": true,
+            "corrected": true
+          }
+        ],
+        "fixes": 0,
+        "false_corrections": [],
+        "other_wrong_changes": [],
+        "clarify": [],
+        "right_option_offered": null,
+        "source_name_heard": true
+      },
+      {
+        "id": "q13",
+        "source": "olist",
+        "question": "How many products are in the health beauty category in olist?",
+        "raw_text": "How many products are in the health beauty category in olist?",
+        "corrected_text": "How many products are in the health beauty category in olist?",
+        "values": [
+          {
+            "value": "health_beauty",
+            "raw": true,
+            "corrected": true
+          }
+        ],
+        "fixes": 0,
+        "false_corrections": [],
+        "other_wrong_changes": [],
+        "clarify": [],
+        "right_option_offered": null,
+        "source_name_heard": true
+      },
+      {
+        "id": "q14",
+        "source": "olist",
+        "question": "What is the total sales value of the bed bath table category in olist?",
+        "raw_text": "What is the total sales value of the bed bath table category in olist?",
+        "corrected_text": "What is the total sales value of the bed bath table category in olist?",
+        "values": [
+          {
+            "value": "bed_bath_table",
+            "raw": true,
+            "corrected": true
+          }
+        ],
+        "fixes": 0,
+        "false_corrections": [],
+        "other_wrong_changes": [],
+        "clarify": [],
+        "right_option_offered": null,
+        "source_name_heard": true
+      },
+      {
+        "id": "q15",
+        "source": "olist",
+        "question": "How many products are in cama mesa banho in olist?",
+        "raw_text": "How many products or encoma mesa banho in olist?",
+        "corrected_text": "How many products or encoma mesa banho in olist?",
+        "values": [
+          {
+            "value": "cama_mesa_banho",
+            "raw": false,
+            "corrected": false
+          }
+        ],
+        "fixes": 0,
+        "false_corrections": [],
+        "other_wrong_changes": [],
+        "clarify": [],
+        "right_option_offered": null,
+        "source_name_heard": true
+      },
+      {
+        "id": "q16",
+        "source": "chinook",
+        "question": "How many albums does Iron Maiden have in chinook?",
+        "raw_text": "How many albums does Iron Maiden have in chinook?",
+        "corrected_text": "How many albums does Iron Maiden have in chinook?",
+        "values": [
+          {
+            "value": "Iron Maiden",
+            "raw": true,
+            "corrected": true
+          }
+        ],
+        "fixes": 0,
+        "false_corrections": [],
+        "other_wrong_changes": [],
+        "clarify": [],
+        "right_option_offered": null,
+        "source_name_heard": true
+      },
+      {
+        "id": "q17",
+        "source": "chinook",
+        "question": "How many tracks does Led Zeppelin have in chinook?",
+        "raw_text": "How many tracks does Led Zeppelin have in chinook?",
+        "corrected_text": "How many tracks does Led Zeppelin have in chinook?",
+        "values": [
+          {
+            "value": "Led Zeppelin",
+            "raw": true,
+            "corrected": true
+          }
+        ],
+        "fixes": 0,
+        "false_corrections": [],
+        "other_wrong_changes": [],
+        "clarify": [],
+        "right_option_offered": null,
+        "source_name_heard": true
+      },
+      {
+        "id": "q18",
+        "source": "chinook",
+        "question": "How many tracks are by Antônio Carlos Jobim in chinook?",
+        "raw_text": "how many tracks are by Antonio Carlos Jabimin Chinook",
+        "corrected_text": "how many tracks are by antonio carlos Jabimin Chinook",
+        "values": [
+          {
+            "value": "Antônio Carlos Jobim",
+            "raw": false,
+            "corrected": false
+          }
+        ],
+        "fixes": 0,
+        "false_corrections": [],
+        "other_wrong_changes": [],
+        "clarify": [],
+        "right_option_offered": null,
+        "source_name_heard": true
+      },
+      {
+        "id": "q19",
+        "source": "chinook",
+        "question": "List the albums by Legião Urbana in chinook.",
+        "raw_text": "List the albums by La Gia or Bana in chinook",
+        "corrected_text": "List the albums by La Gia or Bana in chinook",
+        "values": [
+          {
+            "value": "Legião Urbana",
+            "raw": false,
+            "corrected": false
+          }
+        ],
+        "fixes": 0,
+        "false_corrections": [],
+        "other_wrong_changes": [],
+        "clarify": [],
+        "right_option_offered": null,
+        "source_name_heard": true
+      },
+      {
+        "id": "q20",
+        "source": "chinook",
+        "question": "List the albums by Os Paralamas Do Sucesso in chinook.",
+        "raw_text": "List the albums by O.S. Paralamas due to seso in chinook",
+        "corrected_text": "List the albums by O.S. Paralamas due to seso in chinook",
+        "values": [
+          {
+            "value": "Os Paralamas Do Sucesso",
+            "raw": false,
+            "corrected": false
+          }
+        ],
+        "fixes": 0,
+        "false_corrections": [],
+        "other_wrong_changes": [],
+        "clarify": [],
+        "right_option_offered": null,
+        "source_name_heard": true
+      },
+      {
+        "id": "q21",
+        "source": "chinook",
+        "question": "How many tracks does Cássia Eller have in chinook?",
+        "raw_text": "How many tracks does casia eler have in chinook?",
+        "corrected_text": "How many tracks does cassia eller have in chinook?",
+        "values": [
+          {
+            "value": "Cássia Eller",
+            "raw": false,
+            "corrected": true
+          }
+        ],
+        "fixes": 1,
+        "false_corrections": [],
+        "other_wrong_changes": [],
+        "clarify": [],
+        "right_option_offered": null,
+        "source_name_heard": true
+      },
+      {
+        "id": "q22",
+        "source": "chinook",
+        "question": "How many albums does Mötley Crüe have in chinook?",
+        "raw_text": "How many albums does Merkley crew have in chinook?",
+        "corrected_text": "How many albums does Merkley crew have in chinook?",
+        "values": [
+          {
+            "value": "Mötley Crüe",
+            "raw": false,
+            "corrected": false
+          }
+        ],
+        "fixes": 0,
+        "false_corrections": [],
+        "other_wrong_changes": [],
+        "clarify": [],
+        "right_option_offered": null,
+        "source_name_heard": true
+      },
+      {
+        "id": "q23",
+        "source": "chinook",
+        "question": "How many tracks are in the Bossa Nova genre in chinook?",
+        "raw_text": "How many tracks are in the bossa nova genre in chinook?",
+        "corrected_text": "How many tracks are in the Bossa Nova genre in chinook?",
+        "values": [
+          {
+            "value": "Bossa Nova",
+            "raw": true,
+            "corrected": true
+          }
+        ],
+        "fixes": 0,
+        "false_corrections": [],
+        "other_wrong_changes": [],
+        "clarify": [],
+        "right_option_offered": null,
+        "source_name_heard": true
+      },
+      {
+        "id": "q24",
+        "source": "chinook",
+        "question": "How many tracks are in the Heavy Metal genre in chinook?",
+        "raw_text": "How many tracks are in the heavy metal genre in chinook?",
+        "corrected_text": "How many tracks are in the Heavy Metal genre in chinook?",
+        "values": [
+          {
+            "value": "Heavy Metal",
+            "raw": true,
+            "corrected": true
+          }
+        ],
+        "fixes": 0,
+        "false_corrections": [],
+        "other_wrong_changes": [],
+        "clarify": [],
+        "right_option_offered": null,
+        "source_name_heard": true
+      },
+      {
+        "id": "q25",
+        "source": "chinook",
+        "question": "What are the total sales of the Hip Hop/Rap genre in chinook?",
+        "raw_text": "What are the total sales of the hip hop slash rap genre in chinook?",
+        "corrected_text": "What are the total sales of the hip hop slash rap genre in chinook?",
+        "values": [
+          {
+            "value": "Hip Hop/Rap",
+            "raw": true,
+            "corrected": true
+          }
+        ],
+        "fixes": 0,
+        "false_corrections": [],
+        "other_wrong_changes": [],
+        "clarify": [],
+        "right_option_offered": null,
+        "source_name_heard": true
+      },
+      {
+        "id": "q26",
+        "source": "chinook",
+        "question": "Compare the number of Jazz and Blues tracks in chinook.",
+        "raw_text": "Compare the number of jazz and blues tracks in chinook",
+        "corrected_text": "Compare the number of Jazz and Blues tracks in chinook",
+        "values": [
+          {
+            "value": "Jazz",
+            "raw": true,
+            "corrected": true
+          },
+          {
+            "value": "Blues",
+            "raw": true,
+            "corrected": true
+          }
+        ],
+        "fixes": 0,
+        "false_corrections": [],
+        "other_wrong_changes": [],
+        "clarify": [],
+        "right_option_offered": null,
+        "source_name_heard": true
+      },
+      {
+        "id": "q27",
+        "source": "chinook",
+        "question": "How many invoices were billed to São José dos Campos in chinook?",
+        "raw_text": "How many invoices were billed to sao hose dos campos in chinook?",
+        "corrected_text": "How many invoices were billed to sao hose dos campos in chinook?",
+        "values": [
+          {
+            "value": "São José dos Campos",
+            "raw": false,
+            "corrected": false
+          }
+        ],
+        "fixes": 0,
+        "false_corrections": [],
+        "other_wrong_changes": [],
+        "clarify": [
+          "campos in? campos novos, campinas"
+        ],
+        "right_option_offered": false,
+        "source_name_heard": true
+      },
+      {
+        "id": "q28",
+        "source": "chinook",
+        "question": "What is the total invoice amount from Czech Republic in chinook?",
+        "raw_text": "What is the total invoice amount from Czech Republic in chinook?",
+        "corrected_text": "What is the total invoice amount from Czech Republic in chinook?",
+        "values": [
+          {
+            "value": "Czech Republic",
+            "raw": true,
+            "corrected": true
+          }
+        ],
+        "fixes": 0,
+        "false_corrections": [],
+        "other_wrong_changes": [],
+        "clarify": [],
+        "right_option_offered": null,
+        "source_name_heard": true
+      },
+      {
+        "id": "q29",
+        "source": "chinook",
+        "question": "How many customers are in United Kingdom in chinook?",
+        "raw_text": "How many customers are in United Kingdom in chinook?",
+        "corrected_text": "How many customers are in United Kingdom in chinook?",
+        "values": [
+          {
+            "value": "United Kingdom",
+            "raw": true,
+            "corrected": true
+          }
+        ],
+        "fixes": 0,
+        "false_corrections": [],
+        "other_wrong_changes": [],
+        "clarify": [],
+        "right_option_offered": null,
+        "source_name_heard": true
+      },
+      {
+        "id": "q30",
+        "source": "chinook",
+        "question": "Compare the total invoice amount for Germany and France in chinook.",
+        "raw_text": "compare the total invoice amount for Germany and France in chinook",
+        "corrected_text": "compare the total invoice amount for Germany and France in chinook",
+        "values": [
+          {
+            "value": "Germany",
+            "raw": true,
+            "corrected": true
+          },
+          {
+            "value": "France",
+            "raw": true,
+            "corrected": true
+          }
+        ],
+        "fixes": 0,
+        "false_corrections": [],
+        "other_wrong_changes": [],
+        "clarify": [],
+        "right_option_offered": null,
+        "source_name_heard": true
+      }
+    ]
+  }
+}
