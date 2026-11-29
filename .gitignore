@@ -23,3 +23,6 @@ data/*.sqlite
 data/*.duckdb
 data/uploads/
 data/cache/
+
+# local sample used to test uploads
+data/targets.csv
