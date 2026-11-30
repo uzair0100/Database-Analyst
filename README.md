@@ -3,6 +3,9 @@
 Ask a business question out loud. The system writes safe SQL, runs it, shows a chart, a table
 and the SQL, and speaks a short answer.
 
+## Demo video
+https://www.loom.com/share/2c6196eafab243808cebee6653b7c078
+
 ## Student
 - Name: Uzair Younis
 - Registration number: 22i-8773
