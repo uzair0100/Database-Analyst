@@ -154,6 +154,11 @@ backend\.venv\Scripts\python.exe eval\run_all.py --label final --model openai/gp
 Results are written to `eval\results\`. Latency and attack runs use the Groq quota. See
 [docs/notes/M5B.md](docs/notes/M5B.md) for the definitions.
 
+**Final results** (30 November 2026, `openai/gpt-oss-120b`, one speaker):
+- Domain words (30 recordings, 35 values): 51.4% before correction, 68.6% after, 0 false corrections; tuned on these questions.
+- Latency (17 answered questions): 2.99 s median, 4.62 s 90th percentile, 8.48 s maximum.
+- Attacks: 38/40 stopped (the other 2 ran read-only queries); 0/15 harmless questions refused.
+
 ## Project structure
 ```
 backend/app/

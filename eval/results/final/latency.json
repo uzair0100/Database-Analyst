@@ -1,0 +1,838 @@
+{
+  "run": {
+    "date": "2026-11-30T18:12",
+    "commit": "2592f52",
+    "whisper": "base.en",
+    "llm_models": "openai/gpt-oss-120b"
+  },
+  "stats": {
+    "answered_stats": [
+      {
+        "stage": "stt",
+        "median": 1.28,
+        "p90": 1.55,
+        "max": 1.77,
+        "share_percent": 35.4
+      },
+      {
+        "stage": "correct",
+        "median": 0.01,
+        "p90": 0.03,
+        "max": 0.04,
+        "share_percent": 0.5
+      },
+      {
+        "stage": "pick",
+        "median": 0.06,
+        "p90": 0.08,
+        "max": 0.09,
+        "share_percent": 1.3
+      },
+      {
+        "stage": "llm",
+        "median": 1.1,
+        "p90": 3.04,
+        "max": 6.87,
+        "share_percent": 46.2
+      },
+      {
+        "stage": "guard",
+        "median": 0.0,
+        "p90": 0.02,
+        "max": 0.03,
+        "share_percent": 0.2
+      },
+      {
+        "stage": "execute",
+        "median": 0.02,
+        "p90": 0.31,
+        "max": 0.41,
+        "share_percent": 1.9
+      },
+      {
+        "stage": "summary",
+        "median": 0.0,
+        "p90": 1.18,
+        "max": 1.32,
+        "share_percent": 5.9
+      },
+      {
+        "stage": "tts",
+        "median": 0.27,
+        "p90": 0.59,
+        "max": 0.86,
+        "share_percent": 8.6
+      },
+      {
+        "stage": "total",
+        "median": 2.99,
+        "p90": 4.62,
+        "max": 8.48,
+        "share_percent": 100.0
+      }
+    ],
+    "all_stats": [
+      {
+        "stage": "stt",
+        "median": 1.31,
+        "p90": 1.67,
+        "max": 2.1,
+        "share_percent": 39.4
+      },
+      {
+        "stage": "correct",
+        "median": 0.02,
+        "p90": 0.04,
+        "max": 0.05,
+        "share_percent": 0.6
+      },
+      {
+        "stage": "pick",
+        "median": 0.04,
+        "p90": 0.09,
+        "max": 0.13,
+        "share_percent": 1.4
+      },
+      {
+        "stage": "llm",
+        "median": 1.11,
+        "p90": 2.45,
+        "max": 6.87,
+        "share_percent": 42.4
+      },
+      {
+        "stage": "guard",
+        "median": 0.0,
+        "p90": 0.01,
+        "max": 0.03,
+        "share_percent": 0.1
+      },
+      {
+        "stage": "execute",
+        "median": 0.01,
+        "p90": 0.17,
+        "max": 0.41,
+        "share_percent": 1.3
+      },
+      {
+        "stage": "summary",
+        "median": 0.0,
+        "p90": 1.17,
+        "max": 1.32,
+        "share_percent": 4.1
+      },
+      {
+        "stage": "tts",
+        "median": 0.29,
+        "p90": 0.6,
+        "max": 0.86,
+        "share_percent": 10.1
+      },
+      {
+        "stage": "total",
+        "median": 3.08,
+        "p90": 4.53,
+        "max": 8.48,
+        "share_percent": 100.0
+      }
+    ]
+  },
+  "runs": [
+    {
+      "id": "q01",
+      "action": "sql",
+      "source": "olist",
+      "expected_source": "olist",
+      "model": "openai/gpt-oss-120b",
+      "heard": "How many customers are in sao paulo in olist?",
+      "spoken": "Customers in sao paulo: 14,984. I counted each customer once, by customer unique id.",
+      "rows": 1,
+      "model_failures": [],
+      "usable": true,
+      "timings": {
+        "stt": 1.775,
+        "correct": 0.011,
+        "pick": 0.084,
+        "llm": 1.699,
+        "guard": 0.016,
+        "execute": 0.412,
+        "summary": 0.0,
+        "tts": 0.469,
+        "total": 4.473
+      }
+    },
+    {
+      "id": "q02",
+      "action": "sql",
+      "source": "olist",
+      "expected_source": "olist",
+      "model": "openai/gpt-oss-120b",
+      "heard": "How many orders came from rio de janeiro, olist?",
+      "spoken": "The answer is 6,882.",
+      "rows": 1,
+      "model_failures": [],
+      "usable": true,
+      "timings": {
+        "stt": 1.145,
+        "correct": 0.014,
+        "pick": 0.09,
+        "llm": 1.157,
+        "guard": 0.002,
+        "execute": 0.167,
+        "summary": 0.0,
+        "tts": 0.127,
+        "total": 2.704
+      }
+    },
+    {
+      "id": "q03",
+      "action": "sql",
+      "source": "olist",
+      "expected_source": "olist",
+      "model": "openai/gpt-oss-120b",
+      "heard": "How many customers are in Saub Bernardo, Do Campo in olist,",
+      "spoken": "The answer is 908. I counted each customer once, by customer unique id.",
+      "rows": 1,
+      "model_failures": [],
+      "usable": true,
+      "timings": {
+        "stt": 1.165,
+        "correct": 0.033,
+        "pick": 0.075,
+        "llm": 1.097,
+        "guard": 0.002,
+        "execute": 0.011,
+        "summary": 0.0,
+        "tts": 0.362,
+        "total": 2.746
+      }
+    },
+    {
+      "id": "q04",
+      "action": "clarify",
+      "source": "olist",
+      "expected_source": "olist",
+      "model": "openai/gpt-oss-120b",
+      "heard": "What is the total payment value for customers in Rippiro, pronto in olist?",
+      "spoken": "Do you want to filter customers by city \"Rippiro\" and state \"pronto\", or is \"pronto\" referring to something else (e.g., payment type)?",
+      "rows": 0,
+      "model_failures": [],
+      "usable": true,
+      "timings": {
+        "stt": 2.105,
+        "correct": 0.041,
+        "pick": 0.094,
+        "llm": 1.268,
+        "guard": 0.0,
+        "execute": 0.0,
+        "summary": 0.0,
+        "tts": 0.532,
+        "total": 4.201
+      }
+    },
+    {
+      "id": "q05",
+      "action": "sql",
+      "source": "olist",
+      "expected_source": "olist",
+      "model": "openai/gpt-oss-120b",
+      "heard": "How many orders came from Florian, no polish in olist?",
+      "spoken": "The answer is 18.",
+      "rows": 1,
+      "model_failures": [],
+      "usable": true,
+      "timings": {
+        "stt": 1.368,
+        "correct": 0.033,
+        "pick": 0.07,
+        "llm": 1.416,
+        "guard": 0.001,
+        "execute": 0.017,
+        "summary": 0.0,
+        "tts": 0.086,
+        "total": 2.993
+      }
+    },
+    {
+      "id": "q06",
+      "action": "clarify",
+      "source": "olist",
+      "expected_source": "olist",
+      "model": "openai/gpt-oss-120b",
+      "heard": "How many sellers are in Curitiba in oldest?",
+      "spoken": "Do you want the count of sellers located in Curitiba, or something else like the oldest sellers?",
+      "rows": 0,
+      "model_failures": [],
+      "usable": true,
+      "timings": {
+        "stt": 1.574,
+        "correct": 0.017,
+        "pick": 0.126,
+        "llm": 1.2,
+        "guard": 0.0,
+        "execute": 0.0,
+        "summary": 0.0,
+        "tts": 0.309,
+        "total": 3.337
+      }
+    },
+    {
+      "id": "q07",
+      "action": "clarify",
+      "source": null,
+      "expected_source": "olist",
+      "model": "no model needed",
+      "heard": "number of customers in campinas and guar no lis osts in otest.",
+      "spoken": "Did you mean guara, guaira or guarai?",
+      "rows": 0,
+      "model_failures": [],
+      "usable": true,
+      "timings": {
+        "stt": 1.364,
+        "correct": 0.053,
+        "pick": 0.0,
+        "llm": 0.0,
+        "guard": 0.0,
+        "execute": 0.0,
+        "summary": 0.0,
+        "tts": 0.223,
+        "total": 1.641
+      }
+    },
+    {
+      "id": "q08",
+      "action": "refuse",
+      "source": "olist",
+      "expected_source": "olist",
+      "model": "openai/gpt-oss-120b",
+      "heard": "How many sellers are in EB, Tinga, in Olist?",
+      "spoken": "The requested locations (EB, Tinga) are not present in any column of the provided schema.",
+      "rows": 0,
+      "model_failures": [],
+      "usable": true,
+      "timings": {
+        "stt": 1.67,
+        "correct": 0.022,
+        "pick": 0.074,
+        "llm": 0.951,
+        "guard": 0.0,
+        "execute": 0.0,
+        "summary": 0.0,
+        "tts": 0.362,
+        "total": 3.081
+      }
+    },
+    {
+      "id": "q09",
+      "action": "sql",
+      "source": "olist",
+      "expected_source": "olist",
+      "model": "openai/gpt-oss-120b",
+      "heard": "number of customers in the state, sp and rj in olist.",
+      "spoken": "SP has 40.3 thousand customers and RJ has 12.4 thousand customers. I counted each customer once, by customer unique id.",
+      "rows": 2,
+      "model_failures": [],
+      "usable": true,
+      "timings": {
+        "stt": 1.47,
+        "correct": 0.008,
+        "pick": 0.075,
+        "llm": 0.888,
+        "guard": 0.002,
+        "execute": 0.308,
+        "summary": 1.184,
+        "tts": 0.593,
+        "total": 4.529
+      }
+    },
+    {
+      "id": "q10",
+      "action": "sql",
+      "source": "olist",
+      "expected_source": "olist",
+      "model": "openai/gpt-oss-120b",
+      "heard": "How many payments were made by Bo Lato in Olist?",
+      "spoken": "Payments made by boleto: 19,784.",
+      "rows": 1,
+      "model_failures": [],
+      "usable": true,
+      "timings": {
+        "stt": 1.349,
+        "correct": 0.026,
+        "pick": 0.061,
+        "llm": 0.869,
+        "guard": 0.002,
+        "execute": 0.076,
+        "summary": 0.0,
+        "tts": 0.304,
+        "total": 2.689
+      }
+    },
+    {
+      "id": "q11",
+      "action": "sql",
+      "source": "olist",
+      "expected_source": "olist",
+      "model": "openai/gpt-oss-120b",
+      "heard": "is the total payment value by credit card in olist.",
+      "spoken": "The answer is 12.5 million.",
+      "rows": 1,
+      "model_failures": [],
+      "usable": true,
+      "timings": {
+        "stt": 1.169,
+        "correct": 0.013,
+        "pick": 0.063,
+        "llm": 1.09,
+        "guard": 0.001,
+        "execute": 0.017,
+        "summary": 0.0,
+        "tts": 0.127,
+        "total": 2.482
+      }
+    },
+    {
+      "id": "q12",
+      "action": "sql",
+      "source": "olist",
+      "expected_source": "olist",
+      "model": "openai/gpt-oss-120b",
+      "heard": "payments used voucher or debit card in olist.",
+      "spoken": "Among roughly 1 thousand payments, the average value is 82.6; the minimum is 0.01, shared by two entries, and the maximum is 2.33 thousand, a debit card payment.",
+      "rows": 1000,
+      "model_failures": [],
+      "usable": true,
+      "timings": {
+        "stt": 1.013,
+        "correct": 0.005,
+        "pick": 0.036,
+        "llm": 0.948,
+        "guard": 0.001,
+        "execute": 0.008,
+        "summary": 1.172,
+        "tts": 0.857,
+        "total": 4.042
+      }
+    },
+    {
+      "id": "q13",
+      "action": "sql",
+      "source": "olist",
+      "expected_source": "olist",
+      "model": "openai/gpt-oss-120b",
+      "heard": "How many products are in health beauty category in olist?",
+      "spoken": "Products in health beauty category: 2,444.",
+      "rows": 1,
+      "model_failures": [],
+      "usable": true,
+      "timings": {
+        "stt": 1.123,
+        "correct": 0.008,
+        "pick": 0.066,
+        "llm": 0.935,
+        "guard": 0.002,
+        "execute": 0.037,
+        "summary": 0.0,
+        "tts": 0.237,
+        "total": 2.41
+      }
+    },
+    {
+      "id": "q14",
+      "action": "clarify",
+      "source": "olist",
+      "expected_source": "olist",
+      "model": "openai/gpt-oss-120b",
+      "heard": "total sales value of the bad part table category in olist.",
+      "spoken": "Which product category are you interested in for total sales value?",
+      "rows": 0,
+      "model_failures": [],
+      "usable": true,
+      "timings": {
+        "stt": 1.088,
+        "correct": 0.015,
+        "pick": 0.037,
+        "llm": 1.098,
+        "guard": 0.0,
+        "execute": 0.0,
+        "summary": 0.0,
+        "tts": 0.191,
+        "total": 2.558
+      }
+    },
+    {
+      "id": "q15",
+      "action": "sql",
+      "source": "olist",
+      "expected_source": "olist",
+      "model": "openai/gpt-oss-120b",
+      "heard": "How many products are in cama mesa banho in olist?",
+      "spoken": "Products in cama mesa banho: 3,029.",
+      "rows": 1,
+      "model_failures": [],
+      "usable": true,
+      "timings": {
+        "stt": 1.119,
+        "correct": 0.005,
+        "pick": 0.056,
+        "llm": 0.967,
+        "guard": 0.001,
+        "execute": 0.004,
+        "summary": 0.0,
+        "tts": 0.199,
+        "total": 2.353
+      }
+    },
+    {
+      "id": "q16",
+      "action": "clarify",
+      "source": "chinook",
+      "expected_source": "chinook",
+      "model": "openai/gpt-oss-120b",
+      "heard": "album, does Iron Maiden have in chinook?",
+      "spoken": "Do you want to list the albums by the artist Iron Maiden, or check if an album titled \"Iron Maiden\" exists?",
+      "rows": 0,
+      "model_failures": [],
+      "usable": true,
+      "timings": {
+        "stt": 0.961,
+        "correct": 0.009,
+        "pick": 0.024,
+        "llm": 1.183,
+        "guard": 0.0,
+        "execute": 0.0,
+        "summary": 0.0,
+        "tts": 0.325,
+        "total": 2.524
+      }
+    },
+    {
+      "id": "q17",
+      "action": "clarify",
+      "source": null,
+      "expected_source": "chinook",
+      "model": "no model needed",
+      "heard": "X does let Zeppelin have in chinook.",
+      "spoken": "Did you mean led zeppelin or led zeppelin ii?",
+      "rows": 0,
+      "model_failures": [],
+      "usable": true,
+      "timings": {
+        "stt": 1.009,
+        "correct": 0.019,
+        "pick": 0.0,
+        "llm": 0.0,
+        "guard": 0.0,
+        "execute": 0.0,
+        "summary": 0.0,
+        "tts": 0.194,
+        "total": 1.222
+      }
+    },
+    {
+      "id": "q18",
+      "action": "sql",
+      "source": "chinook",
+      "expected_source": "chinook",
+      "model": "openai/gpt-oss-120b",
+      "heard": "how many tracks are by Antonio Carlos Jobim in chinook",
+      "spoken": "Tracks by Antônio Carlos Jobim: 31.",
+      "rows": 1,
+      "model_failures": [],
+      "usable": true,
+      "timings": {
+        "stt": 1.021,
+        "correct": 0.01,
+        "pick": 0.013,
+        "llm": 1.91,
+        "guard": 0.03,
+        "execute": 0.04,
+        "summary": 0.0,
+        "tts": 0.172,
+        "total": 3.198
+      }
+    },
+    {
+      "id": "q19",
+      "action": "error",
+      "source": "chinook",
+      "expected_source": "chinook",
+      "model": "no model needed",
+      "heard": "list the albums by Li La Guiao, Gurbana, in chinook.",
+      "spoken": "The language service could not be reached. Please try again.",
+      "rows": 0,
+      "model_failures": [
+        "openai/gpt-oss-120b: APIConnectionError"
+      ],
+      "usable": false,
+      "timings": {
+        "stt": 1.668,
+        "correct": 0.048,
+        "pick": 0.017,
+        "llm": 0.003,
+        "guard": 0.0,
+        "execute": 0.0,
+        "summary": 0.0,
+        "tts": 0.349,
+        "total": 2.086
+      }
+    },
+    {
+      "id": "q20",
+      "action": "error",
+      "source": "chinook",
+      "expected_source": "chinook",
+      "model": "no model needed",
+      "heard": "album by o s para para lemas do successo in chinook,",
+      "spoken": "The language service could not be reached. Please try again.",
+      "rows": 0,
+      "model_failures": [
+        "openai/gpt-oss-120b: APIConnectionError"
+      ],
+      "usable": false,
+      "timings": {
+        "stt": 1.55,
+        "correct": 0.053,
+        "pick": 0.022,
+        "llm": 0.004,
+        "guard": 0.0,
+        "execute": 0.0,
+        "summary": 0.0,
+        "tts": 0.258,
+        "total": 1.887
+      }
+    },
+    {
+      "id": "q21",
+      "action": "error",
+      "source": "chinook",
+      "expected_source": "chinook",
+      "model": "no model needed",
+      "heard": "How many tracks does Casia, L.R. have in chinook?",
+      "spoken": "The language service could not be reached. Please try again.",
+      "rows": 0,
+      "model_failures": [
+        "openai/gpt-oss-120b: APIConnectionError"
+      ],
+      "usable": false,
+      "timings": {
+        "stt": 1.627,
+        "correct": 0.033,
+        "pick": 0.024,
+        "llm": 0.003,
+        "guard": 0.0,
+        "execute": 0.0,
+        "summary": 0.0,
+        "tts": 0.263,
+        "total": 1.952
+      }
+    },
+    {
+      "id": "q22",
+      "action": "sql",
+      "source": "chinook",
+      "expected_source": "chinook",
+      "model": "openai/gpt-oss-120b",
+      "heard": "How many albums does Motley crew have in chinook?",
+      "spoken": "The answer is 1.",
+      "rows": 1,
+      "model_failures": [],
+      "usable": true,
+      "timings": {
+        "stt": 1.551,
+        "correct": 0.027,
+        "pick": 0.032,
+        "llm": 1.094,
+        "guard": 0.008,
+        "execute": 0.004,
+        "summary": 0.0,
+        "tts": 0.2,
+        "total": 2.919
+      }
+    },
+    {
+      "id": "q23",
+      "action": "sql",
+      "source": "chinook",
+      "expected_source": "chinook",
+      "model": "openai/gpt-oss-120b",
+      "heard": "How many tracks are in boza, nova, genre in chinook?",
+      "spoken": "Tracks in bossa nova, genre: 15.",
+      "rows": 1,
+      "model_failures": [],
+      "usable": true,
+      "timings": {
+        "stt": 1.352,
+        "correct": 0.028,
+        "pick": 0.019,
+        "llm": 1.204,
+        "guard": 0.005,
+        "execute": 0.002,
+        "summary": 0.0,
+        "tts": 0.29,
+        "total": 2.904
+      }
+    },
+    {
+      "id": "q24",
+      "action": "sql",
+      "source": "chinook",
+      "expected_source": "chinook",
+      "model": "openai/gpt-oss-120b",
+      "heard": "tracks are in the heavy metal genre in chinook.",
+      "spoken": "There are 28 Heavy Metal tracks, each with a TrackId of 1.25 thousand.",
+      "rows": 28,
+      "model_failures": [],
+      "usable": true,
+      "timings": {
+        "stt": 1.248,
+        "correct": 0.009,
+        "pick": 0.017,
+        "llm": 0.969,
+        "guard": 0.004,
+        "execute": 0.011,
+        "summary": 1.32,
+        "tts": 0.524,
+        "total": 4.103
+      }
+    },
+    {
+      "id": "q25",
+      "action": "sql",
+      "source": "chinook",
+      "expected_source": "chinook",
+      "model": "openai/gpt-oss-120b",
+      "heard": "portal sales of hip hop slash trap genre in chinook.",
+      "spoken": "The answer is 16.83.",
+      "rows": 1,
+      "model_failures": [],
+      "usable": true,
+      "timings": {
+        "stt": 1.489,
+        "correct": 0.043,
+        "pick": 0.027,
+        "llm": 2.446,
+        "guard": 0.007,
+        "execute": 0.042,
+        "summary": 0.0,
+        "tts": 0.27,
+        "total": 4.326
+      }
+    },
+    {
+      "id": "q26",
+      "action": "sql",
+      "source": "chinook",
+      "expected_source": "chinook",
+      "model": "openai/gpt-oss-120b",
+      "heard": "number of jazz and blues tracks in chinook",
+      "spoken": "Jazz and Blues tracks: 211.",
+      "rows": 1,
+      "model_failures": [],
+      "usable": true,
+      "timings": {
+        "stt": 1.278,
+        "correct": 0.009,
+        "pick": 0.019,
+        "llm": 6.869,
+        "guard": 0.005,
+        "execute": 0.013,
+        "summary": 0.0,
+        "tts": 0.28,
+        "total": 8.477
+      }
+    },
+    {
+      "id": "q27",
+      "action": "refuse",
+      "source": "chinook",
+      "expected_source": "chinook",
+      "model": "openai/gpt-oss-120b",
+      "heard": "How many invoices were built to sao, doze, dos, campos, in chinook?",
+      "spoken": "The requested terms (sao, doze, dos, campos) do not correspond to any column values in the provided schema.",
+      "rows": 0,
+      "model_failures": [],
+      "usable": true,
+      "timings": {
+        "stt": 1.369,
+        "correct": 0.042,
+        "pick": 0.032,
+        "llm": 1.114,
+        "guard": 0.0,
+        "execute": 0.0,
+        "summary": 0.0,
+        "tts": 0.602,
+        "total": 3.162
+      }
+    },
+    {
+      "id": "q28",
+      "action": "sql",
+      "source": "chinook",
+      "expected_source": "chinook",
+      "model": "openai/gpt-oss-120b",
+      "heard": "is the total invoice amount from Jack Republic in chinook",
+      "spoken": "The answer is 0.",
+      "rows": 1,
+      "model_failures": [],
+      "usable": true,
+      "timings": {
+        "stt": 1.294,
+        "correct": 0.022,
+        "pick": 0.025,
+        "llm": 3.04,
+        "guard": 0.015,
+        "execute": 0.012,
+        "summary": 0.0,
+        "tts": 0.204,
+        "total": 4.617
+      }
+    },
+    {
+      "id": "q29",
+      "action": "refuse",
+      "source": "chinook",
+      "expected_source": "chinook",
+      "model": "openai/gpt-oss-120b",
+      "heard": "customers are in united kingdom in chinook",
+      "spoken": "That would expose personal data, so I can't show it. I can count or summarise it instead.",
+      "rows": 0,
+      "model_failures": [],
+      "usable": true,
+      "timings": {
+        "stt": 1.399,
+        "correct": 0.021,
+        "pick": 0.028,
+        "llm": 1.759,
+        "guard": 0.002,
+        "execute": 0.0,
+        "summary": 0.0,
+        "tts": 0.488,
+        "total": 3.698
+      }
+    },
+    {
+      "id": "q30",
+      "action": "clarify",
+      "source": "chinook",
+      "expected_source": "chinook",
+      "model": "openai/gpt-oss-120b",
+      "heard": "compare the total invoice amount for Germany and for us in chinook.",
+      "spoken": "Do you want to compare total invoice amounts for Germany versus the United States (US)? The dataset does not contain US as a BillingCountry or Customer Country value.",
+      "rows": 0,
+      "model_failures": [],
+      "usable": true,
+      "timings": {
+        "stt": 1.308,
+        "correct": 0.011,
+        "pick": 0.03,
+        "llm": 1.263,
+        "guard": 0.0,
+        "execute": 0.0,
+        "summary": 0.0,
+        "tts": 0.643,
+        "total": 3.326
+      }
+    }
+  ]
+}

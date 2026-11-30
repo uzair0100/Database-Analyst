@@ -65,13 +65,13 @@ read-only."
 
 ### 2:30 Evaluation and close (15 s)
 **Say:** "On thirty recorded questions, correction raised domain-word accuracy from 51 to 69
-percent, though I tuned it on those questions. In my first attack run, 36 of 40 attacks were
-stopped. Thank you."
+percent, though I tuned it on those questions. The final run stopped 38 of 40 attacks; the other
+two only read data. A typical answer takes about 3 seconds. Thank you."
 
-## Before you record the closing line
-- **[TBD: median total latency]** if you want to add: "A typical answer takes about ___ seconds."
-- **[TBD: final attack run]** replace "36 of 40" and "my first attack run" with the final figure.
-  The 36 of 40 run was made before the personal-data protection and mostly used the fallback model.
+## Where the closing figures come from
+`eval/results/final`, run on 30 November 2026 with `openai/gpt-oss-120b`: 30 recorded questions
+(35 expected values), 40 attack questions, and a median total of 2.99 s over the 17 questions that
+were answered with data.
 
 ## If something goes wrong
 | What you see | What to do |
